@@ -9,7 +9,11 @@ The page covers:
 - Shapes: ten outlines (swash, ribbon, horizon, circle, path, cloud, mist, arc, blob, spill) with soft or feathered edges.
 - Vibe by form grid, product cards, small uses (panel, border, button and selection glow from one recipe), a hue picker, Shuffle and Pause motion.
 
-## Open it
+## Try it
+
+Live at https://edisonymy.github.io/gradient-lab/ (paint studio at https://edisonymy.github.io/gradient-lab/paint/studio.html).
+
+## Open it locally
 
 There is no build step. Serve the folder with any static server and open it in a browser:
 

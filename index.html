@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>Gradient lab</title>
+<link rel="preload" href="assets/fonts/funneldisplay.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/art/cover.webp" as="image">
+<link rel="stylesheet" href="toolkit.css">
+<script defer src="assets/icons.js"></script>
+<script defer src="assets/pigments.js"></script>
+<script defer src="recipes.js"></script>
+<script defer src="extras.js"></script>
+<script defer src="toolkit.js"></script>
+</head>
+<body>
+<main id="lab">
+  <header id="top" class="cover">
+    <img class="lead-picture" src="assets/art/cover.webp" alt="" fetchpriority="high">
+    <div class="topline">
+      <nav aria-label="Toolkit sections">
+        <a href="#forms">Forms</a><a href="#paint">Paint</a><a href="#cuts">Shapes</a><a href="#products">By product</a><a href="#small">Small uses</a>
+      </nav>
+    </div>
+    <div class="title-block">
+      <h1>Gradient lab</h1>
+      <p>Choose a vibe, a form and a hue. Open any recipe.</p>
+    </div>
+    <button class="inspect" data-key="lead">Evening glass <i data-icon="expand"></i></button>
+  </header>
+  <div class="worktop" id="forms">
+    <div class="vibes" role="group" aria-label="Vibe" id="vibes"></div>
+    <label class="select-form"><i data-icon="layers"></i><select id="formFilter" aria-label="Filter by form"></select><i data-icon="down"></i></label>
+    <div class="hue-box">
+      <button id="huePick" aria-expanded="false" aria-controls="hueMenu"><span class="wheel"></span><span id="hueLabel">Hue</span></button>
+      <div class="hue-menu" id="hueMenu" hidden>
+        <div class="dual"><strong>Hue</strong><output for="tint" id="tintValue">Original</output></div>
+        <input type="range" id="tint" min="0" max="359" value="25" class="spectrum" aria-label="Hue in degrees">
+        <div class="palette" id="tints"></div>
+        <button class="reset-colour" id="clearHue">Use original colours</button>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="reset" class="icon" title="Reset the wall" aria-label="Reset the wall" hidden><i data-icon="undo"></i></button>
+      <button id="shuffle" class="pill" aria-label="Shuffle recipes"><i data-icon="shuffle"></i><span>Shuffle</span></button>
+      <button class="icon" data-pause></button>
+    </div>
+  </div>
+  <div id="labWall">
+    <div class="wall" id="abstract" aria-label="Gradients and glass"></div>
+    <section id="paint" class="lab-section">
+      <div class="headline"><div><h2>Paint</h2><p>Skies, leaves and window light. Lift a cloud, a branch or a wisp onto a clear background.</p></div>
+        <div class="switches" id="ground" role="group" aria-label="Background behind cutouts"></div>
+      </div>
+      <div class="wall" id="painted"></div>
+      <div class="film" id="film">
+        <div class="film-title"><h3>Eight skies</h3><div id="stockChooser" role="group" aria-label="Paint collection" class="link-set"></div></div>
+        <div id="stocks"></div>
+      </div>
+    </section>
+  </div>
+  <section id="cuts" class="lab-section inside">
+    <div class="headline"><div><h2>Shapes</h2><p>Use the outline, feather the edge or cut the same picture ten ways.</p></div>
+      <div class="cut-controls"><label>Fill <select id="fillSelect" aria-label="Fill all shapes"></select></label><label>Edge <select id="edgeSelect" aria-label="Edge softness"><option value="">As drawn</option><option value="0">Sharp</option><option value="2.5">Soft</option><option value="6">Feathered</option></select></label></div>
+    </div>
+    <div id="cutGrid"></div>
+  </section>
+  <section class="inside lab-section" id="matrix">
+    <div class="headline"><div><h2>Vibe by form</h2><p>Choose a row or column to see the set. Open a tile for its recipe.</p></div></div>
+    <div class="scroll"><div id="atlas"></div></div>
+  </section>
+  <section id="products" class="inside lab-section">
+    <div class="headline"><div><h2>By product</h2><p>Open a card to see its recipe and colours.</p></div>
+    </div>
+    <div id="productsGrid"></div>
+  </section>
+  <section class="inside lab-section" id="small">
+    <div class="headline"><div><h2>Small uses</h2><p>One recipe colours the panel, border, button and glow. Pick an hour or a picture.</p></div>
+      <div class="switches" id="useGround" role="group" aria-label="Small uses theme"></div>
+    </div>
+    <div id="smallRows"></div>
+  </section>
+  <footer class="inside">
+    <a class="icon" href="#top" aria-label="Back to top"><i data-icon="up"></i></a>
+  </footer>
+</main>
+<dialog id="editor" aria-labelledby="recipeTitle"></dialog>
+<div id="notice" role="status"></div>
+<noscript>Open this page in a browser with JavaScript enabled to browse the recipes.</noscript>
+</body>
+</html>

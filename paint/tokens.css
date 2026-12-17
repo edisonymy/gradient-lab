@@ -1,0 +1,124 @@
+/* Paint. Scope roles to a single surface or a whole section. */
+[data-palette="daybreak"], [data-paint="daybreak"] {
+  --paint-shadow:#202d50; --paint-low:#334269; --paint-shade:#525b8a; --paint-mid:#807ca0; --paint-wash:#b191a5; --paint-high:#e9b4ab; --paint-light:#fff0cc;
+}
+[data-palette="high-summer"], [data-paint="high-summer"] {
+  --paint-shadow:#274678; --paint-low:#385699; --paint-shade:#3579cc; --paint-mid:#67b0e4; --paint-wash:#b0d9f0; --paint-high:#e6f6fb; --paint-light:#fffcc4;
+}
+[data-palette="afterglow"], [data-paint="afterglow"] {
+  --paint-shadow:#222151; --paint-low:#433b79; --paint-shade:#7d668c; --paint-mid:#b48996; --paint-wash:#eead93; --paint-high:#ffd197; --paint-light:#fffed0;
+}
+[data-palette="winter-air"], [data-paint="winter-air"] {
+  --paint-shadow:#102c55; --paint-low:#164574; --paint-shade:#25639c; --paint-mid:#528cca; --paint-wash:#87b7e2; --paint-high:#cce4ff; --paint-light:#fff8e3;
+}
+[data-palette="last-light"], [data-paint="last-light"] {
+  --paint-shadow:#253049; --paint-low:#3a435e; --paint-shade:#655e78; --paint-mid:#9d7880; --paint-wash:#e19a73; --paint-high:#ffc77e; --paint-light:#fff6c4;
+}
+[data-palette="rain-clearing"], [data-paint="rain-clearing"] {
+  --paint-shadow:#153358; --paint-low:#254e77; --paint-shade:#437ea4; --paint-mid:#77accc; --paint-wash:#b4d6e4; --paint-high:#e9f0eb; --paint-light:#ffffe8;
+}
+[data-palette="blue-hour"], [data-paint="blue-hour"] {
+  --paint-shadow:#101637; --paint-low:#202751; --paint-shade:#364478; --paint-mid:#56649f; --paint-wash:#917fa8; --paint-high:#e99ca1; --paint-light:#ffe2bb;
+}
+[data-palette="sea-mist"], [data-paint="sea-mist"] {
+  --paint-shadow:#354b6b; --paint-low:#466783; --paint-shade:#5a879c; --paint-mid:#82aab5; --paint-wash:#a8cdd0; --paint-high:#deece8; --paint-light:#fffcec;
+}
+[data-palette="linden"], [data-paint="linden"] {
+  --paint-shadow:#081e32; --paint-low:#083336; --paint-shade:#10543e; --paint-mid:#248134; --paint-wash:#58b74a; --paint-high:#a7de6c; --paint-light:#f1ffce;
+}
+[data-palette="october"], [data-paint="october"] {
+  --paint-shadow:#281930; --paint-low:#592136; --paint-shade:#8b3732; --paint-mid:#c04a29; --paint-wash:#e37d35; --paint-high:#facb63; --paint-light:#fff4c7;
+}
+[data-palette="bay"], [data-paint="bay"] {
+  --paint-shadow:#0c263a; --paint-low:#0d454f; --paint-shade:#206865; --paint-mid:#459992; --paint-wash:#90c7b1; --paint-high:#c4e7cb; --paint-light:#f4fff0;
+}
+[data-palette="ginkgo"], [data-paint="ginkgo"] {
+  --paint-shadow:#352736; --paint-low:#684336; --paint-shade:#a76c25; --paint-mid:#c3873b; --paint-wash:#dcb761; --paint-high:#eedd99; --paint-light:#fffbda;
+}
+[data-palette="rosewood"], [data-paint="rosewood"] {
+  --paint-shadow:#231a36; --paint-low:#502654; --paint-shade:#964163; --paint-mid:#df7275; --paint-wash:#f9a985; --paint-high:#ffdcb2; --paint-light:#fff9e6;
+}
+[data-palette="tea"], [data-paint="tea"] {
+  --paint-shadow:#172a2a; --paint-low:#344c38; --paint-shade:#718447; --paint-mid:#aeb866; --paint-wash:#e8d784; --paint-high:#ffe6a6; --paint-light:#fff5d1;
+}
+[data-palette="moon-garden"], [data-paint="moon-garden"] {
+  --paint-shadow:#0c1427; --paint-low:#182440; --paint-shade:#223f58; --paint-mid:#345c73; --paint-wash:#61838d; --paint-high:#9dbebc; --paint-light:#f3ebd4;
+}
+[data-palette="willow"], [data-paint="willow"] {
+  --paint-shadow:#23353d; --paint-low:#345252; --paint-shade:#688a79; --paint-mid:#97af94; --paint-wash:#bbd0b2; --paint-high:#d8e3cc; --paint-light:#fff8e6;
+}
+[data-palette="clay"], [data-paint="clay"] {
+  --paint-shadow:#694744; --paint-low:#946960; --paint-shade:#b98b77; --paint-mid:#d9a68b; --paint-wash:#eac1a1; --paint-high:#f7d9b4; --paint-light:#fff0d5;
+}
+[data-palette="sage"], [data-paint="sage"] {
+  --paint-shadow:#39372f; --paint-low:#65634d; --paint-shade:#908868; --paint-mid:#b6a37e; --paint-wash:#dfc18f; --paint-high:#f4dbab; --paint-light:#fff4dc;
+}
+[data-palette="walnut"], [data-paint="walnut"] {
+  --paint-shadow:#1d1523; --paint-low:#38202b; --paint-shade:#5c3130; --paint-mid:#975036; --paint-wash:#c27846; --paint-high:#edac64; --paint-light:#ffd998;
+}
+[data-palette="plaster"], [data-paint="plaster"] {
+  --paint-shadow:#776258; --paint-low:#9d8172; --paint-shade:#b89f8f; --paint-mid:#d3bca6; --paint-wash:#e6d2b5; --paint-high:#f7e4c4; --paint-light:#fff7e7;
+}
+[data-palette="linen"], [data-paint="linen"] {
+  --paint-shadow:#64554c; --paint-low:#856f5e; --paint-shade:#a59682; --paint-mid:#c1b29a; --paint-wash:#e1cfad; --paint-high:#f2dfbf; --paint-light:#fff6df;
+}
+[data-palette="lamplight"], [data-paint="lamplight"] {
+  --paint-shadow:#38232a; --paint-low:#62413d; --paint-shade:#875a46; --paint-mid:#ae7651; --paint-wash:#cf9868; --paint-high:#e9b884; --paint-light:#ffdca9;
+}
+[data-palette="deep-green"], [data-paint="deep-green"] {
+  --paint-shadow:#101e21; --paint-low:#243b37; --paint-shade:#424e3c; --paint-mid:#666b47; --paint-wash:#9f8954; --paint-high:#d4b87f; --paint-light:#fbe1ad;
+}
+[data-palette="ink-blue"], [data-paint="ink-blue"] {
+  --paint-shadow:#101727; --paint-low:#1c2a40; --paint-shade:#394053; --paint-mid:#6c5860; --paint-wash:#b58469; --paint-high:#e5aa75; --paint-light:#ffdfa6;
+}
+[data-palette="dusk"], [data-paint="dusk"] {
+  --paint-shadow:#251b40; --paint-low:#493059; --paint-shade:#774565; --paint-mid:#ac6472; --paint-wash:#e48a72; --paint-high:#f8be90; --paint-light:#ffead0;
+}
+[data-palette="peach"], [data-paint="peach"] {
+  --paint-shadow:#713a57; --paint-low:#a95265; --paint-shade:#d7797d; --paint-mid:#ee9e8e; --paint-wash:#f7c2a9; --paint-high:#ffdcc4; --paint-light:#fff4dd;
+}
+[data-palette="coral"], [data-paint="coral"] {
+  --paint-shadow:#4a2037; --paint-low:#823547; --paint-shade:#b64752; --paint-mid:#e76457; --paint-wash:#fa9071; --paint-high:#ffc59e; --paint-light:#fff4df;
+}
+[data-palette="amber"], [data-paint="amber"] {
+  --paint-shadow:#49212c; --paint-low:#763026; --paint-shade:#ae5121; --paint-mid:#d88229; --paint-wash:#f4ad46; --paint-high:#ffda88; --paint-light:#fff3d2;
+}
+[data-palette="terracotta"], [data-paint="terracotta"] {
+  --paint-shadow:#432129; --paint-low:#733631; --paint-shade:#a84c37; --paint-mid:#c86a46; --paint-wash:#df9264; --paint-high:#f0bf90; --paint-light:#ffe9cd;
+}
+[data-palette="forest"], [data-paint="forest"] {
+  --paint-shadow:#061f25; --paint-low:#0d3834; --paint-shade:#18553e; --paint-mid:#3a7953; --paint-wash:#75a069; --paint-high:#b6ce89; --paint-light:#f5f5bd;
+}
+[data-palette="moss"], [data-paint="moss"] {
+  --paint-shadow:#243127; --paint-low:#425336; --paint-shade:#687643; --paint-mid:#919950; --paint-wash:#b4bc72; --paint-high:#dbd997; --paint-light:#fff3ca;
+}
+[data-palette="jade"], [data-paint="jade"] {
+  --paint-shadow:#092e30; --paint-low:#0e4943; --paint-shade:#176d5e; --paint-mid:#35a387; --paint-wash:#77c7a8; --paint-high:#acedd2; --paint-light:#f5ffe5;
+}
+[data-palette="teal"], [data-paint="teal"] {
+  --paint-shadow:#061f32; --paint-low:#103c56; --paint-shade:#10627a; --paint-mid:#198998; --paint-wash:#4ab6bd; --paint-high:#99ded3; --paint-light:#f7ffdd;
+}
+[data-palette="violet"], [data-paint="violet"] {
+  --paint-shadow:#1a103b; --paint-low:#311958; --paint-shade:#532686; --paint-mid:#7852ab; --paint-wash:#a082cb; --paint-high:#d8b4ed; --paint-light:#ffe4ed;
+}
+[data-palette="lavender"], [data-paint="lavender"] {
+  --paint-shadow:#473459; --paint-low:#695686; --paint-shade:#8a76ad; --paint-mid:#ad98d4; --paint-wash:#d1b6ee; --paint-high:#ebd5fc; --paint-light:#fff5fa;
+}
+[data-palette="pink"], [data-paint="pink"] {
+  --paint-shadow:#522043; --paint-low:#83275c; --paint-shade:#b0467a; --paint-mid:#d96b9c; --paint-wash:#ee9eb9; --paint-high:#ffcfe0; --paint-light:#fff0eb;
+}
+[data-palette="storm"], [data-paint="storm"] {
+  --paint-shadow:#182132; --paint-low:#303a50; --paint-shade:#45546b; --paint-mid:#67788c; --paint-wash:#8c9ba8; --paint-high:#c3ccd1; --paint-light:#f2efe7;
+}
+[data-palette="graphite"], [data-paint="graphite"] {
+  --paint-shadow:#181a1e; --paint-low:#35383e; --paint-shade:#50545b; --paint-mid:#72767e; --paint-wash:#989da4; --paint-high:#c8ccd2; --paint-light:#f3f5f8;
+}
+[data-palette="sepia"], [data-paint="sepia"] {
+  --paint-shadow:#28231f; --paint-low:#463d36; --paint-shade:#65594f; --paint-mid:#918174; --paint-wash:#b7a798; --paint-high:#ddd0bf; --paint-light:#f9efdc;
+}
+[data-palette="paper"], [data-paint="paper"] {
+  --paint-shadow:#bab2a4; --paint-low:#cec8ba; --paint-shade:#ddd7cc; --paint-mid:#e9e4da; --paint-wash:#f2eee6; --paint-high:#fbf8f2; --paint-light:#fffffe;
+}
+[data-palette="night"], [data-paint="night"] {
+  --paint-shadow:#060918; --paint-low:#0f1328; --paint-shade:#181e39; --paint-mid:#252d4b; --paint-wash:#364568; --paint-high:#526689; --paint-light:#8c99b7;
+}

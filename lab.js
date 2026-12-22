@@ -5,15 +5,30 @@ document.querySelectorAll('[data-i]').forEach(e=>e.insertAdjacentHTML('afterbegi
 const say=t=>{$('said').textContent=t;$('said').classList.add('on');clearTimeout(say.t);say.t=setTimeout(()=>$('said').classList.remove('on'),1500)}
 const copy=async t=>{try{await navigator.clipboard.writeText(t);say('Copied')}catch{say('Copy is blocked here')}}
 
+/* Pieces. Tap one and another grows in its place. */
+const pieces=[['Cloud','cloud',19],['Ring','ring',3],['Flower','flower',2],['Leaves','leaves',2],['Ribbon','ribbon',2],['Sky','sky',4]]
+const piece=([n,k,seed])=>`<canvas data-piece="${k}" data-seed="${seed}"></canvas><figcaption>${n}<span></span>${/sky|cloud/.test(k)?'':`<button class="icon" data-do="finish" title="See-through" aria-label="See-through" aria-pressed="false">${icon('layers',20)}</button>`}<button class="icon" data-do="other" title="Another" aria-label="Another ${n.toLowerCase()}">${icon('shuffle',20)}</button><button class="icon" data-do="code" title="Copy" aria-label="Copy ${n.toLowerCase()}">${icon('copy',20)}</button><button class="icon" data-do="save" title="Save as a picture" aria-label="Save ${n.toLowerCase()} as a picture">${icon('download',20)}</button></figcaption>`
+$('lead').insertAdjacentHTML('beforeend',piece(pieces[0]))
+$('pieces').innerHTML=pieces.slice(1).map(p=>`<figure class="${p[0].toLowerCase()}">${piece(p)}</figure>`).join('')
+$('lead').onclick=$('pieces').onclick=e=>{
+  const f=e.target.closest('figure'),c=f?.querySelector('canvas'),b=e.target.closest('[data-do]'),what=b?.dataset.do||(e.target===c&&'other');if(!what)return
+  if(what==='other')c.dataset.seed=1+Math.floor(Math.random()*999)
+  if(what==='finish')b.setAttribute('aria-pressed',c.toggleAttribute('data-thin'))
+  if(what==='code')copy(`<canvas data-piece="${c.dataset.piece}" data-seed="${c.dataset.seed}"${'thin' in c.dataset?' data-thin':''}${c.dataset.picture?' data-picture="picture.webp"':''} style="${paint.map((x,i)=>`--piece-${i+1}:${x}`).join(';')}"></canvas>`)
+  if(what==='save')Pieces.picture(c,2400).toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=c.dataset.piece+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)})
+}
+
 /* Screens. Opened by itself, each has colours of its own. */
-const screens=[['Power','power',390,844],['Listen','listen',390,844],['Docks','docks',1240,800,1],['Plan','plan',1180,744,1],['Storage','storage',390,844]]
-$('screens').innerHTML=screens.map(([n,f,w,h,wide])=>`<figure class="frame" data-w="${w}" data-h="${h}"><div class="win"><iframe src="screens/${f}.html" title="${n}"></iframe></div>${wide?`<button class="grip" aria-label="Width of ${n}"></button>`:''}<figcaption>${n}<a class="icon" href="screens/${f}.html" target="_blank" title="Open" aria-label="Open ${n}">${icon('expand',19)}</a></figcaption></figure>`).join('')
+const screens=[['Power','power',390,844],['Listen','listen',390,844],['Docks','docks',1240,800,1],['Plan','plan',1180,744,1],['Storage','storage',390,844]],
+  uses=[['Weather','weather',390,844],['Voice','voice',390,844],['Reading','reading',1180,744,1],['List','today',390,844],['Rest','rest',390,844],['Habits','habits',1180,744,1]]
+const strip=all=>all.map(([n,f,w,h,wide])=>`<figure class="frame" data-w="${w}" data-h="${h}"><div class="win"><iframe loading="lazy" src="screens/${f}.html" title="${n}"></iframe></div>${wide?`<button class="grip" aria-label="Width of ${n}"></button>`:''}<figcaption>${n}<a class="icon" href="screens/${f}.html" target="_blank" title="Open" aria-label="Open ${n}">${icon('expand',19)}</a></figcaption></figure>`).join('')
+$('screens').innerHTML=strip(screens);$('uses').innerHTML=strip(uses)
 const frames=[...document.querySelectorAll('.frame')]
 function fit(){
   const small=innerWidth<760,tall=Math.max(430,Math.min(650,innerHeight-(small?226:250)))
   root.style.setProperty('--tall',tall+'px')
-  /* On a phone the lights are part of the page, so they never cover it. */
-  small?$('source').after($('dock')):document.body.append($('dock'))
+  /* On a phone the pictures sit under the first piece and stay in reach. */
+  small?$('lead').after($('dock')):document.body.append($('dock'))
   for(const f of frames){
     const w=small?390:+(f.dataset.now||f.dataset.w),h=small?844:+f.dataset.h
     f.style.cssText=`--w:${w};--h:${h};--s:${tall/h}`
@@ -24,16 +39,16 @@ for(const g of document.querySelectorAll('.grip')){
   const f=g.parentElement,to=w=>{f.dataset.now=Math.round(Math.max(390,Math.min(+f.dataset.w,w)));f.style.setProperty('--w',f.dataset.now)}
   g.onpointerdown=e=>{
     const x=e.clientX,w=+(f.dataset.now||f.dataset.w),s=+f.style.getPropertyValue('--s')
-    g.setPointerCapture(e.pointerId);g.classList.add('held');$('stage').classList.add('moving')
+    g.setPointerCapture(e.pointerId);g.classList.add('held');root.classList.add('moving')
     g.onpointermove=m=>to(w+(m.clientX-x)/s)
-    g.onpointerup=g.onpointercancel=()=>{g.onpointermove=null;g.classList.remove('held');$('stage').classList.remove('moving')}
+    g.onpointerup=g.onpointercancel=()=>{g.onpointermove=null;g.classList.remove('held');root.classList.remove('moving')}
   }
   g.onkeydown=e=>{const d={ArrowLeft:-60,ArrowRight:60}[e.key];if(d){e.preventDefault();to(+(f.dataset.now||f.dataset.w)+d)}}
 }
 
 /* Light. */
 const asked=new URLSearchParams(location.search),state={theme:asked.get('theme')||'light',light:null}
-const tell=f=>f.querySelector('iframe').contentWindow.postMessage(state,'*')
+const tell=f=>f.querySelector('iframe').contentWindow.postMessage(f.closest('#uses')?{theme:state.theme}:state,'*')
 const all=()=>frames.forEach(tell)
 frames.forEach(f=>f.querySelector('iframe').addEventListener('load',()=>tell(f)))
 function theme(t){state.theme=t;root.dataset.theme=t;const dark=t==='dark';$('theme').innerHTML=icon(dark?'sun':'moon');$('theme').title=$('theme').ariaLabel=dark?'Light':'Dark';for(const l of document.querySelectorAll('a[href^="pictures.html"]'))l.href='pictures.html'+(dark?'?theme=dark':'');all()}
@@ -51,10 +66,29 @@ const code=()=>`<link rel="stylesheet" href="light.css">
 }
 </style>
 
-<div role="tablist" data-light> … </div>`
-let now=['#6f86c9','#c77f9d','#ef9149']
-function relight(colors){
+<div role="tablist" data-light> … </div>
+
+<script src="pieces.js" defer></script>
+
+<style>
+[data-piece] {
+  --piece-1: ${paint[0]};
+  --piece-2: ${paint[1]};
+  --piece-3: ${paint[2]};
+}
+</style>
+
+<canvas data-piece="ring"></canvas>`
+let now=['#6f86c9','#c77f9d','#ef9149'],paint=['#335c9e','#b182b4','#faca98']
+/* Light is made clear. Paint takes the picture's own three, deepest first, and close enough together to stay soft. */
+const mixed=points=>{
+  const p=points.map(q=>[q.l,q.a,q.b]).sort((x,y)=>x[0]-y[0]),within=(a,x,b)=>Math.max(a,Math.min(b,x)),set=(c,l,m,least,most)=>{const s=Math.hypot(c[1],c[2])||1,k=within(least,s,most)/s;c[0]=within(l,c[0],m);c[1]*=k;c[2]*=k}
+  set(p[0],.48,.58,.04,.125);set(p[2],.87,.92,.03,.085);set(p[1],p[0][0]+.19,p[2][0]-.09,Math.min(.09,Math.hypot(p[1][1],p[1][2])*2.5),.115)
+  return p.map(c=>`oklab(${c.join(' ')})`)
+}
+function relight(colors,paints=mixed(points)){
   now=hex(colors);now.forEach((x,i)=>root.style.setProperty('--light-'+(i+1),x))
+  paint=hex(paints);paint.forEach((x,i)=>root.style.setProperty('--paint-'+(i+1),x))
   $('setup').textContent=code();state.light=now;all()
 }
 
@@ -88,13 +122,15 @@ async function take(src,b){
   const found=Light.from(part);points=settle(found,w,h).map(p=>({...p,x:m+p.x*(1-2*m),y:n+p.y*(.7-n)}))
   whole=Light.from(shown);points.forEach((p,i)=>spot(dots[i],p.x,p.y))
   source.classList.remove('off');relight(points.map(p=>p.color));press(b);document.querySelector('.card img').src=src
+  /* the sky is painted from a picture of your own */
+  const sky=document.querySelector('.sky canvas').dataset;if(b)delete sky.picture;else sky.picture=src
 }
 /* Only the part of it that shows. */
 function seen(img){
   const c=document.createElement('canvas'),w=c.width=pic.clientWidth,h=c.height=pic.clientHeight,k=Math.max(w/img.naturalWidth,h/img.naturalHeight),x=img.naturalWidth*k,y=img.naturalHeight*k
   c.getContext('2d',{willReadFrequently:true}).drawImage(img,(w-x)/2,(h-y)/2,x,y);return c
 }
-const press=b=>{for(const x of $('lights').querySelectorAll('button'))x.setAttribute('aria-pressed',x===b);b?.scrollIntoView({behavior:slow?'auto':'smooth',block:'nearest',inline:'center'})}
+const press=b=>{for(const x of $('lights').querySelectorAll('button'))x.setAttribute('aria-pressed',x===b);if(b)$('lights').scrollTo({left:b.offsetLeft-($('lights').clientWidth-58)/2,behavior:slow?'auto':'smooth'})}
 const move=(d,x,y)=>{
   spot(d,x,y);const colors=points.map(p=>p.color),i=dots.indexOf(d)
   const {grid,n}=whole,p=grid[Math.floor(d.at[1]*n)*n+Math.floor(d.at[0]*n)];points[i]={...p,color:colors[i]=p.as(i)};relight(colors)
@@ -107,7 +143,7 @@ for(const d of dots){
   }
   d.onkeydown=e=>{const s={ArrowLeft:[-.03,0],ArrowRight:[.03,0],ArrowUp:[0,-.05],ArrowDown:[0,.05]}[e.key];if(s){e.preventDefault();move(d,d.at[0]+s[0],d.at[1]+s[1])}}
 }
-const picks=[['sky-0','Daybreak'],['summer','Bay'],['sky-4','Last light'],['october','October'],['sky-6','Blue hour'],['sky-2','Evening'],['sky-5','Clearing'],['sky-7','Sea mist'],['pearl','Afterglow']],art=a=>`assets/art/${a}.webp`
+const picks=[['sky-4','Last light'],['october','October'],['sky-6','Blue hour'],['summer','Bay'],['sky-2','Evening'],['sky-5','Clearing'],['pearl','Afterglow'],['sky-7','Sea mist'],['sky-0','Daybreak']],art=a=>`assets/art/${a}.webp`
 $('lights').innerHTML=picks.map(([a,n])=>`<button data-a="${a}" aria-pressed="false" title="${n}" aria-label="${n}"><img src="${art(a)}" alt=""></button>`).join('')
 $('lights').onclick=e=>{const b=e.target.closest('button');if(b)take(art(b.dataset.a),b)}
 $('dice').onclick=()=>{const b=[...$('lights').querySelectorAll('button')].filter(b=>b.ariaPressed!=='true'),n=b[Math.floor(Math.random()*b.length)];take(art(n.dataset.a),n)}
@@ -115,14 +151,15 @@ $('dice').onclick=()=>{const b=[...$('lights').querySelectorAll('button')].filte
 const own=f=>f&&take(URL.createObjectURL(f))
 $('file').onchange=e=>own(e.target.files[0])
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();own(e.dataTransfer.files[0])})
+const own3=document.body.appendChild(document.createElement('i'));own3.dataset.piece='';own3.hidden=true
 $('own').oninput=e=>{
   source.classList.add('off');press()
-  /* The same three that light.css makes from --accent. */
-  relight([['.63','.1','h + clamp(-30,mod(455 - h,360) - 180,30)'],['.69','.115','h'],['.79','.125','h + clamp(-46,mod(275 - h,360) - 180,46)']].map(([l,c,h])=>`oklch(from ${e.target.value} ${l} min(${c},c*1.3) calc(${h}))`))
+  /* The same three that light.css and pieces.js make from --accent. */
+  relight([['.63','.1','h + clamp(-30,mod(455 - h,360) - 180,30)'],['.69','.115','h'],['.79','.125','h + clamp(-46,mod(275 - h,360) - 180,46)']].map(([l,c,h])=>`oklch(from ${e.target.value} ${l} min(${c},c*1.3) calc(${h}))`),(own3.style.setProperty('--accent',e.target.value),[1,2,3].map(i=>getComputedStyle(own3).getPropertyValue('--piece-'+i))))
 }
 /* The dock folds to its buttons once you are past the screens. */
 const dock=$('dock');let past=false
-new IntersectionObserver(([e])=>{past=!e.isIntersecting&&innerWidth>760;dock.classList.toggle('small',past)},{threshold:.3}).observe($('stage'))
+new IntersectionObserver(([e])=>{past=!e.isIntersecting&&innerWidth>760;dock.classList.toggle('small',past)},{threshold:.3}).observe($('pieces'))
 dock.onpointerenter=dock.onfocusin=()=>dock.classList.remove('small')
 addEventListener('scroll',()=>{if(past&&!dock.contains(document.activeElement))dock.classList.add('small')},{passive:true})
 

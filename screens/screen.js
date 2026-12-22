@@ -1,5 +1,7 @@
 /* Icons, and the theme and light the lab sends in. */
 const root=document.documentElement
+/* A plain tick. */
+const tick='<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.6l3.1 3.1 6.5-7.2"/></svg>'
 const set=({theme,light})=>{if(theme)root.dataset.theme=theme;light?.forEach((c,i)=>root.style.setProperty('--light-'+(i+1),c))}
 const q=new URLSearchParams(location.search)
 set({theme:q.get('theme')||'light',light:q.get('light')?.split('-').map(c=>'#'+c)})

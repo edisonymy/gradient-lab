@@ -19,3 +19,4 @@ svg{display:block;flex:none}
 :is(.main,.play){background:oklch(from var(--light-1) .37 min(c,.085) h);color:#fff}
 .main{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;border-radius:17px;font-weight:600}
 [data-theme=dark] :is(.main,.play){background:oklch(from var(--light-1) .43 min(c,.075) h)}
+

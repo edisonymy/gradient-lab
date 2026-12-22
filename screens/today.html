@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>List</title>
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="../light.css">
+<style>
+:root{--paper:#fbf9f7;--ink:#29202a;--muted:#6b606b}[data-theme=dark]{--paper:#141115;--ink:#f5f0f3;--muted:#aca1ac}
+:root{--light-1:#7c2f66;--light-2:#d8608f;--light-3:#ffb3b0}
+canvas{--piece-1:#7a3f72;--piece-2:#d97fa2;--piece-3:#ffcdc4}
+.head{padding-bottom:0}.head h1{font:400 38px/1.1 Newsreader;letter-spacing:-.03em}
+.left{padding:2px 22px 14px;color:var(--muted)}
+.list button{display:grid;grid-template-columns:38px 1fr auto;align-items:center;width:100%;min-height:56px;padding:0 22px;text-align:left}.list li+li button{box-shadow:0 -1px var(--rule)}
+.list span:last-child{color:var(--muted)}.list i{width:24px;height:24px;border-radius:50%;border:2px solid color-mix(in srgb,var(--ink) 34%,transparent);display:grid;place-items:center;transition:.3s;color:transparent}
+.list b{font-weight:500;transition:.3s}.list [aria-pressed=true] i{border-color:transparent;background:oklch(from var(--light-1) .45 min(c,.1) h);color:#fff}.list [aria-pressed=true] b{color:var(--muted)}
+.bloom{flex:1;position:relative}.bloom canvas{position:absolute;inset:-10px -10px auto;width:calc(100% + 20px);height:calc(100% + 30px);aspect-ratio:auto}
+</style>
+<body><main class="phone">
+<header class="head"><h1>Tuesday</h1><button class="icon" aria-label="Add" data-i="plus"></button></header>
+<p class="left" aria-live="polite"></p>
+<ul class="list"></ul>
+<div class="bloom"><canvas data-piece="flower" data-seed="7"></canvas></div>
+</main>
+<script src="../assets/icons.js"></script><script src="../pieces.js"></script><script src="screen.js"></script>
+<script>
+/* A petal for each task. It opens when the task is done. */
+const jobs=[['Post the parcel','09:10',1],['Ring the plumber','10:30',1],['Water the ferns','',1],['Collect the prints','17:00',0],['Book the train','',0]],list=document.querySelector('.list'),bloom=document.querySelector('canvas')
+list.innerHTML=jobs.map(([n,t,d])=>`<li><button aria-pressed="${!!d}"><i>${tick}</i><b>${n}</b><span>${t}</span></button></li>`).join('')
+const count=()=>{const all=[...list.querySelectorAll('button')].map(b=>+(b.ariaPressed==='true')),n=all.filter(Boolean).length;bloom.dataset.steps=all.join('');document.querySelector('.left').textContent=n===5?'All done':`${5-n} to do`}
+list.onclick=e=>{const b=e.target.closest('button');if(b){b.ariaPressed=b.ariaPressed!=='true';Pieces.stir(bloom,2);count()}}
+count()
+</script></body></html>

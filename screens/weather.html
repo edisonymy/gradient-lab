@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Weather</title>
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="../light.css">
+<style>
+h1,h2,b{font-family:Outfit}.head h1{font-size:19px;font-weight:500}
+.head{position:relative;z-index:1;transition:color .4s}.head .icon{color:inherit}
+.sky{position:relative;height:318px}.sky canvas{position:absolute;inset:-240px -340px -6px;width:calc(100% + 680px);height:calc(100% + 246px);aspect-ratio:auto}
+.now{padding:2px 22px 0;display:flex;align-items:end;gap:16px}
+.now b{font:250 104px/.86 Outfit;letter-spacing:-.06em;margin-left:-5px}.now p{padding-bottom:7px;font-weight:550}.now span{display:block;font-weight:400;color:var(--muted)}
+.day{margin:26px 14px 0;display:grid;grid-template-columns:repeat(24,1fr);height:92px;align-items:end;position:relative;touch-action:none;cursor:ew-resize;border-radius:14px}
+.day i{height:calc(var(--k)*62%);margin:0 1.5px;border-radius:5px 5px 2px 2px;background:var(--c);opacity:.5;transition:opacity .25s}.day i.on{opacity:1}
+.day s{position:absolute;top:0;left:calc((var(--at) + .5)/24*100%);translate:clamp(-86%,(.5 - (var(--at) + .5)/24)*76% - 50%,-14%) 0;text-decoration:none;font-weight:600;font-size:15px;white-space:nowrap}
+.axis{position:relative;height:28px;margin:8px 14px 0;color:var(--muted);font-size:13px}.axis span{position:absolute;left:calc(var(--h)/24*100%);translate:-50% 0}
+.next{padding:14px 22px 0}.next li{display:grid;grid-template-columns:52px 30px 1fr 34px 34px;align-items:center;height:46px}.next li+li{border-top:1px solid var(--rule)}
+.next svg{color:var(--muted)}.next em{font-style:normal;color:var(--muted);text-align:right}.next strong{font-weight:560;text-align:right}
+</style>
+<body><main class="phone">
+<header class="head"><h1>Whitstable</h1><button class="icon" aria-label="Places" data-i="list"></button></header>
+<div class="sky"><canvas data-piece="sky" data-seed="4"></canvas></div>
+<p class="now" aria-live="polite"><b></b><span style="color:inherit"><span style="color:inherit;font-weight:560"></span><span></span></span></p>
+<div class="day" role="slider" tabindex="0" aria-label="Hour" aria-valuemin="0" aria-valuemax="23"></div><p class="axis"><span style="--h:0">00</span><span style="--h:6">06</span><span style="--h:12">12</span><span style="--h:18">18</span><span style="--h:24">24</span></p>
+<ul class="next"><li><span>Wed</span><span data-i="cloud"></span><span></span><em>4°</em><strong>9°</strong></li><li><span>Thu</span><span data-i="rain"></span><span></span><em>6°</em><strong>10°</strong></li><li><span>Fri</span><span data-i="sun"></span><span></span><em>2°</em><strong>7°</strong></li></ul>
+</main>
+<script src="../assets/icons.js"></script><script src="../pieces.js"></script><script src="screen.js"></script>
+<script>
+/* The sky is painted in the colours of the hour. */
+const hours=[[0,'#27386f','#465fa6','#86a8d8'],[5,'#2c3f7e','#5b6fb8','#b79ccb'],[7,'#5768a6','#b793c0','#ffc3a6'],[9,'#4a80bb','#8fbade','#ffe0b8'],[13,'#3f86c6','#86bfe8','#fff3d6'],[15,'#7196c9','#d9b0c4','#ffe0b8'],[16,'#7f82ba','#dfa9bd','#ffdab0'],[18,'#4a5694','#8d84c0','#e2afc0'],[21,'#27386f','#465fa6','#86a8d8'],[24,'#27386f','#465fa6','#86a8d8']]
+const mix=(h,i)=>{const n=hours.findIndex(x=>x[0]>h),a=hours[n-1],b=hours[n];return `color-mix(in oklab,${b[i]} ${(h-a[0])/(b[0]-a[0])*100}%,${a[i]})`}
+const deg=[5,5,4,4,4,4,4,5,6,7,8,9,10,10,10,9,8,7,7,6,6,6,5,5],what=h=>h<6?['Clear','Frost on the grass by five']:h<9?['Bright spells','Sunrise at 08:02']:h<14?['Sun and tall clouds','Light wind from the west']:h<17?['Last light','Sunset at 15:52']:h<20?['Clearing','Dry until morning']:['Clear','Good for stars']
+const $=s=>document.querySelector(s),day=$('.day'),sky=$('canvas')
+day.innerHTML=deg.map((d,h)=>`<i style="--k:${d/10};--c:${mix(h,2)}"></i>`).join('')+'<s></s>'
+const show=h=>{h=Math.max(0,Math.min(23,h));for(const i of [1,2,3])sky.style.setProperty('--piece-'+i,mix(h,i))
+ $('.now b').textContent=deg[h]+'°';const [a,b]=what(h),t=$('.now>span').children;t[0].textContent=a;t[1].textContent=b
+ $('.head').style.color=h>6&&h<18?'#1b1a22':'#fff';$('.day s').textContent=String(h).padStart(2,0)+':00';day.style.setProperty('--at',h);day.querySelectorAll('i').forEach((b,i)=>b.classList.toggle('on',i===h));day.ariaValueNow=h;day.ariaValueText=`${h}:00, ${deg[h]} degrees, ${a}`}
+const hour=e=>Math.floor((e.clientX-day.getBoundingClientRect().left)/day.clientWidth*24)
+day.onpointermove=day.onpointerdown=e=>{if(e.type==='pointerdown'||e.buttons||e.pointerType==='mouse')show(hour(e))}
+day.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();show(+day.ariaValueNow+d)}}
+show(16)
+</script></body></html>

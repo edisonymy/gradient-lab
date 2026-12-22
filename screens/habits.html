@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Habits</title>
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="../light.css">
+<style>
+:root{--paper:#fbf8f3;--ink:#2a1a17;--muted:#74625c}[data-theme=dark]{--paper:#160f0e;--ink:#f7eee8;--muted:#b3a29b}
+:root{--light-1:#8a2f22;--light-2:#cd6a30;--light-3:#efb24a}
+canvas{--piece-1:#7d3b45;--piece-2:#cc7346;--piece-3:#f2cd85}
+h1,h2{font-family:Newsreader}main{max-width:1240px;margin:auto;padding:22px clamp(20px,3.4vw,44px)}
+.head{padding:0 0 12px}.head h1{font-size:40px;letter-spacing:-.03em;font-weight:400}.head p{color:var(--muted);padding-right:8px}
+.row{display:grid;grid-template-columns:172px 1fr 54px 62px;align-items:center;border-top:1px solid var(--rule);height:116px}
+.row h2{font-size:23px;letter-spacing:-.015em}.row h2 span{display:block;font:400 15px/1.4 Hanken;color:var(--muted);letter-spacing:0}
+.vine{position:relative;height:100%}.vine canvas{position:absolute;inset:-9px 0;width:100%;height:calc(100% + 18px);aspect-ratio:auto}
+.row b{font:300 34px/1 Outfit;letter-spacing:-.04em;text-align:right}
+.tick{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;justify-self:end;color:var(--muted);background:color-mix(in srgb,var(--ink) 5%,transparent);transition:.25s}.tick[aria-pressed=true]{background:oklch(from var(--light-1) .4 min(c,.085) h);color:#fff}
+.days{display:grid;grid-template-columns:172px 1fr 54px 62px;color:var(--muted);font-size:13px;border-top:1px solid var(--rule);padding-top:8px}.days p{grid-column:2;position:relative;height:20px}.days span{position:absolute;left:var(--x);translate:-50% 0}.days .now{color:var(--ink);font-weight:600}.vine::before{content:"";position:absolute;inset:0 auto 0 var(--now);border-left:1px dashed color-mix(in srgb,var(--ink) 26%,transparent)}
+@media(max-width:640px){.head h1{font-size:32px}.row{grid-template-columns:1fr auto 52px;height:136px;grid-template-rows:auto 1fr;padding-top:12px}.row h2{font-size:20px}.row h2 span{display:none}.vine{grid-row:2;grid-column:1/4}.vine canvas{inset:-16px 0 0;height:calc(100% + 14px)}.row b{font-size:26px;padding-right:12px}.row .tick{grid-row:1;grid-column:3}.row b{grid-row:1;grid-column:2}.days{grid-template-columns:1fr}.days p{grid-column:1}}
+</style>
+<body><main>
+<header class="head"><h1>December</h1><p>87 of 110</p><button class="icon" aria-label="Add a habit" data-i="plus"></button></header>
+<div id="rows"></div>
+<div class="days" aria-hidden="true"><p><span style="--d:1">1</span><span style="--d:8">8</span><span style="--d:15">15</span><span class="now" style="--d:22">22</span><span style="--d:31">31</span></p></div>
+</main>
+<script src="../assets/icons.js"></script><script src="../pieces.js"></script><script src="screen.js"></script>
+<script>
+/* A leaf for every day you kept to it, on its own date, and a gap for a day you missed. */
+const list=[['Read','Twenty pages',[],4],['Piano','Half an hour',[5,6,13,19,20],2],['Walk','Before lunch',[9,17],9],['Spanish','One lesson',[4,5,6,11,12,13,18,19],6],['Bed by eleven','',[5,12,19],11]],kept=missed=>[...Array(31)].map((_,i)=>+(i<21&&!missed.includes(i+1)))
+document.getElementById('rows').innerHTML=list.map(([n,s,missed,seed])=>[n,s,kept(missed),seed]).map(([n,s,days,seed])=>`<div class="row"><h2>${n}<span>${s}</span></h2><div class="vine"><canvas data-piece="leaves" data-seed="${seed}" data-steps="${days.join('')}"></canvas></div><b>${days.filter(Boolean).length}</b><button class="tick" aria-pressed="false" aria-label="${n}, done today">${tick}</button></div>`).join('')
+/* The line is today. */
+const vine=document.querySelector('.vine canvas'),place=()=>{const f=vine.clientWidth/vine.clientHeight,x=d=>(.05+(f-.3)*.97*d/31)/f*100+'%';document.querySelectorAll('.days span').forEach(s=>s.style.setProperty('--x',x(+s.textContent)));document.getElementById('rows').style.setProperty('--now',x(22))}
+new ResizeObserver(place).observe(vine)
+const total=()=>document.querySelector('.head p').textContent=[...document.querySelectorAll('.row b')].reduce((a,b)=>a+ +b.textContent,0)+' of 110'
+document.getElementById('rows').onclick=e=>{const t=e.target.closest('.tick');if(!t)return;const on=t.ariaPressed!=='true',r=t.parentElement,b=r.querySelector('b');t.ariaPressed=on;b.textContent=+b.textContent+(on?1:-1);const v=r.querySelector('canvas'),days=[...v.dataset.steps];days[21]=+on;v.dataset.steps=days.join('');Pieces.stir(v,3);total()}
+total()
+</script></body></html>

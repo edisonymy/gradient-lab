@@ -11,9 +11,11 @@
 <link rel="stylesheet" href="light.css">
 </head>
 <body>
-<header class="top"><h1>Gradient lab</h1>
-<a class="icon" href="pictures.html" data-i="gallery" title="Pictures" aria-label="Pictures"></a><button class="icon" id="theme" data-i="moon" title="Dark" aria-label="Dark"></button><a class="icon" href="https://github.com/edisonymy/gradient-lab" data-i="code" title="Code" aria-label="Code"></a></header>
+<header class="top"><a class="icon" href="pictures.html" data-i="gallery" title="Pictures" aria-label="Pictures"></a><button class="icon" id="theme" data-i="moon" title="Dark" aria-label="Dark"></button><a class="icon" href="https://github.com/edisonymy/gradient-lab" data-i="code" title="Code" aria-label="Code"></a></header>
 <main>
+<figure class="lead cloud" id="lead"><h1>Gradient lab</h1></figure>
+<section class="pieces inside" id="pieces" aria-label="Pieces"></section>
+<section class="strip" id="strip" aria-label="Pieces on screens"><div class="screens" id="uses"></div></section>
 <section class="stage" id="stage" aria-label="Screens">
 <figure class="source" id="source"><div class="pic"></div></figure>
 <div class="screens" id="screens"></div>
@@ -24,12 +26,12 @@
 <div class="title"><h2>In your app</h2></div>
 <div class="use">
 <div class="code"><pre id="setup"></pre><button class="icon" id="copySetup" data-i="copy" title="Copy" aria-label="Copy"></button></div>
-<p class="files"><a href="light.css" download data-i="download">light.css</a><a href="light.js" download data-i="download">light.js</a></p>
+<p class="files"><a href="light.css" download data-i="download">light.css</a><a href="light.js" download data-i="download">light.js</a><a href="pieces.js" download data-i="download">pieces.js</a><a href="clouds.js" download data-i="download">clouds.js</a></p>
 </div>
 </section>
 </main>
 <div class="dock" id="dock"><button class="icon" id="dice" data-i="shuffle" title="Shuffle" aria-label="Shuffle"></button><div class="lights" id="lights" role="group" aria-label="Light" data-light></div><label class="own" title="Your picture"><span data-i="image"></span><input type="file" id="file" accept="image/*" aria-label="Your picture"></label><label class="own" title="Your colour"><span data-i="palette"></span><input type="color" id="own" value="#2f7d6b" aria-label="Your colour"></label></div>
 <div id="said" role="status"></div>
-<script src="assets/icons.js"></script><script src="light.js"></script><script src="lab.js"></script>
+<script src="assets/icons.js"></script><script src="light.js"></script><script src="pieces.js"></script><script src="lab.js"></script>
 </body>
 </html>

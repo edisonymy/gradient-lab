@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Voice</title>
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="../light.css">
+<style>
+:root{--paper:#fdfaf1;--ink:#2e2313;--muted:#75684f}[data-theme=dark]{--paper:#17130b;--ink:#faf3e2;--muted:#b3a68b}
+:root{--light-1:#7d5312;--light-2:#d99a25;--light-3:#ffe08a}
+canvas{--piece-1:#e3a04a;--piece-2:#f5cf74;--piece-3:#fff2c6}
+.head h1{font:500 21px/1.2 Newsreader;letter-spacing:-.02em}
+.step{padding:22px 24px 0;flex:1}.step>span{color:var(--muted)}
+.step p{font:400 37px/1.14 Newsreader;letter-spacing:-.03em;margin-top:12px;text-wrap:pretty}
+.step i{font-style:normal;opacity:.3;transition:opacity .35s}.step i.said{opacity:1}
+.steam{position:absolute;z-index:-1;inset:auto auto 84px 50%;translate:-50% 0;width:250px;height:430px;aspect-ratio:auto}
+.hint{color:var(--muted);margin-top:14px;transition:opacity .4s;opacity:0}.hint.on{opacity:1}
+.say{display:flex;align-items:center;justify-content:space-between;padding:20px 34px 40px}.say .main{width:76px;height:76px;border-radius:50%}.say .icon{width:56px;height:56px}
+</style>
+<body><main class="phone">
+<header class="head"><h1>Lemon risotto</h1><button class="icon" aria-label="All steps" data-i="list"></button></header>
+<section class="step"><span>Step 4 of 9</span><p aria-live="polite"></p><div class="hint">Say “next” when it is ready</div></section>
+<canvas class="steam" data-piece="ribbon" data-thin data-seed="1"></canvas>
+<div class="say"><button class="icon" aria-label="Back" style="scale:-1 1" data-i="skip" data-s="26"></button><button class="main" aria-label="Pause" data-i="mic" data-s="30"></button><button class="icon" aria-label="Next" data-i="skip" data-s="26"></button></div>
+</main>
+<script src="../assets/icons.js"></script><script src="../pieces.js"></script><script src="screen.js"></script>
+<script>
+/* The steam moves with the voice, and rests when it is your turn. */
+const steps=['Add a ladle of hot stock and stir until the rice has taken it up.','Keep going for about fifteen minutes, one ladle at a time.','Taste it. The grains should be soft with a little bite left in the middle.'],p=document.querySelector('.step p'),steam=document.querySelector('canvas'),hint=document.querySelector('.hint'),still=matchMedia('(prefers-reduced-motion:reduce)').matches
+let n=0,turn
+function speak(){
+  clearTimeout(turn);hint.classList.remove('on');steam.ariaBusy='true';document.querySelector('.step span').textContent=`Step ${4+n} of 9`
+  p.innerHTML=steps[n].split(' ').map(w=>`<i>${w}</i>`).join(' ');const words=[...p.children];let i=0
+  const next=()=>{const w=words[i++];if(!w){steam.ariaBusy='false';hint.classList.add('on');return turn=setTimeout(()=>{n=(n+1)%steps.length;speak()},4200)}
+    w.classList.add('said');Pieces.stir(steam,.35+w.textContent.length*.12);turn=setTimeout(next,130+w.textContent.length*42+(/[.,]$/.test(w.textContent)?380:0))}
+  if(still){words.forEach(w=>w.classList.add('said'));hint.classList.add('on');return}
+  turn=setTimeout(next,700)
+}
+const go=d=>()=>{n=(n+d+steps.length)%steps.length;speak()},b=document.querySelectorAll('.say button')
+b[0].onclick=go(-1);b[2].onclick=go(1);b[1].onclick=go(0);speak()
+</script></body></html>

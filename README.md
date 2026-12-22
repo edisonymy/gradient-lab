@@ -2,7 +2,7 @@
 
 Gradients that belong to the interface they are in, and the pictures their colours come from.
 
-Pick a picture and the lab lights five working screens with its colours: a home energy app, a music player, a dashboard, a form and a long list. Everything on them can be copied into an app. The second page has the pictures themselves.
+Pick a picture and everything in the lab takes its colours: moving pieces with a shape of their own, six small screens that put one to work, and five more lit the same way. All of it can be copied into an app. The second page has the pictures themselves.
 
 Live at https://edisonymy.github.io/gradient-lab/
 
@@ -49,6 +49,29 @@ The colours come from `--accent`, with a deeper end and a brighter one worked ou
 
 It works with a keyboard, with reduced motion and with high contrast colours.
 
+## Pieces
+
+Colour with a shape of its own and nothing behind it, so it can sit anywhere on a page: a flower, a ring, a ribbon, a branch of leaves, a cloud or a sky.
+
+```html
+<script src="pieces.js"></script>
+
+<canvas data-piece="ring"></canvas>
+```
+
+CSS gives it a size and a place. It takes its colours from `--accent`, sees whether the ground is light or dark, and makes room for words that lie over it. Text flows round it when it floats.
+
+It moves by itself, and it can carry something:
+
+- **How far along.** With `aria-valuenow` it grows with the value.
+- **One by one.** `data-steps="11011"` gives a petal or a leaf for each step. A petal opens when its step is done, and a leaf grows.
+- **Busy.** With `aria-busy="true"` it moves faster.
+- **Something just happened.** `Pieces.stir(canvas)` is a breath of wind.
+
+They are painted, soft in the shade and crisp where the light catches. `data-thin` gives a ring, a flower, a ribbon or leaves you can see through. `data-seed` gives another one of the same kind, and `data-picture="photo.webp"` on a sky paints it from a picture of yours. `Pieces.picture(canvas)` returns the one on the page as a picture on clear ground. To choose the three colours, set `--piece-1`, `--piece-2` and `--piece-3`, deepest first.
+
+Clouds and skies also need `clouds.js` in the same folder. It loads by itself.
+
 ## Pictures
 
 `pictures.html` has gradients, glass, painted skies, leaves and window light, and shapes to cut them with. Open one to change its mood, form and hue, then copy the recipe, take its light, or save a PNG.
@@ -75,9 +98,10 @@ Then open http://localhost:8765/. Opening the files straight from disk may not w
 
 ## Files
 
-- `light.css`, `light.js`: the light. These two are all an app needs.
+- `light.css`, `light.js`: the light.
+- `pieces.js`, `clouds.js`: the pieces.
 - `index.html`, `lab.css`, `lab.js`: the lab.
-- `screens/`: the five screens. Their names and numbers are made up.
+- `screens/`: the screens. Their names and numbers are made up.
 - `pictures.html`, `toolkit.css`, `toolkit.js`: the picture page.
 - `recipes.js`, `extras.js`, `assets/pigments.js`: how the pictures are made.
 - `assets/art`: pictures drawn ahead of time, so pages open quickly.

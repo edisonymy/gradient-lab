@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rest</title>
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="../light.css">
+<style>
+:root{--paper:#f6faf9;--ink:#10262a;--muted:#54696c}[data-theme=dark]{--paper:#0b1315;--ink:#ecf6f5;--muted:#93a8aa}
+:root{--light-1:#0f5560;--light-2:#2f9c98;--light-3:#aee6cf}
+canvas{--piece-1:#2a6672;--piece-2:#5bb3ab;--piece-3:#c4ecd8}
+h1,b{font-family:Outfit}.head h1{font-size:19px;font-weight:500}
+.rest{position:relative;display:grid;place-items:center;margin:0 22px 4px}.rest>*{grid-area:1/1}.rest canvas{aspect-ratio:1}
+.rest::before{content:"";grid-area:1/1;width:69%;aspect-ratio:1;border-radius:50%;border:3px solid color-mix(in srgb,var(--ink) 9%,transparent)}
+.rest p{text-align:center;color:var(--muted);z-index:1}.rest b{display:block;font:250 84px/1 Outfit;letter-spacing:-.055em;color:var(--ink)}
+.by{display:flex;justify-content:center;align-items:center;gap:20px}.by button{width:58px;height:58px;border-radius:50%;font-weight:560;background:color-mix(in srgb,var(--ink) 5%,transparent)}.by .main{width:76px;height:76px;background:oklch(from var(--light-1) .37 min(c,.085) h)}[data-theme=dark] .by .main{background:oklch(from var(--light-1) .43 min(c,.075) h)}
+.sets{flex:1;padding:26px 22px 0}.sets li{display:grid;grid-template-columns:34px 1fr auto;align-items:center;height:47px;color:var(--muted)}.sets li+li{border-top:1px solid var(--rule)}.sets .on{color:var(--ink);font-weight:600}
+</style>
+<body><main class="phone">
+<header class="head"><h1>Deadlift</h1><button class="icon" aria-label="History" data-i="history"></button><button class="icon" aria-label="Edit" data-i="tune"></button></header>
+<div class="rest"><canvas data-piece="ring" data-seed="7" role="timer" aria-label="Rest" aria-valuemax="90" aria-valuenow="64"></canvas><p><b></b>rest</p></div>
+<div class="by"><button data-d="-15" aria-label="15 seconds less">−15</button><button class="main" aria-label="Start the next set" data-i="skip" data-s="30"></button><button data-d="15" aria-label="15 seconds more">+15</button></div>
+<ol class="sets" style="margin:0;list-style:none"></ol>
+</main>
+<script src="../assets/icons.js"></script><script src="../pieces.js"></script><script src="screen.js"></script>
+<script>
+const ring=document.querySelector('canvas'),time=document.querySelector('.rest b'),sets=[['60 kg','8'],['80 kg','6'],['90 kg','5'],['95 kg','5'],['95 kg','5']];let left=64,done=3
+const draw=()=>{time.textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,0)}`;ring.ariaValueNow=left
+ document.querySelector('.sets').innerHTML=sets.map(([kg,n],i)=>`<li class="${i===done?'on':''}"><span>${i<done?tick:i+1}</span><span>${kg}</span><span>${n} reps</span></li>`).join('')}
+const next=()=>{done=done%4+1;left=90;Pieces.stir(ring,5);draw()}
+setInterval(()=>{left?left--:next();draw()},1000)
+document.querySelector('.by').onclick=e=>{const d=e.target.dataset.d;if(d){left=Math.max(0,Math.min(90,left+ +d));Pieces.stir(ring,2);draw()}}
+document.querySelector('.main').onclick=next;draw()
+</script></body></html>

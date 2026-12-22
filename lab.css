@@ -22,6 +22,7 @@ h2{font:400 clamp(34px,3.4vw,52px)/1 Funnel;letter-spacing:-.055em}
 .title{display:flex;align-items:center;justify-content:space-between;margin:clamp(56px,6vw,92px) 0 22px}
 
 .stage{display:flex;gap:22px;align-items:start;overflow-x:auto;scrollbar-width:none;padding:2px var(--gap) 0;min-height:calc(100svh - 82px);mask:linear-gradient(90deg,#000 calc(100% - var(--gap)),transparent)}
+@media (min-height:1100px){.stage{min-height:0}}
 .screens{display:flex;gap:22px;flex:none;padding-right:var(--gap)}
 .source{flex:none;position:relative}.source .pic{position:relative;width:calc(var(--tall)*.6);height:var(--tall);border-radius:26px;overflow:hidden;background:var(--lit-1)}
 .pic::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg in oklab,var(--lit-scale));mask:var(--lit-grain)}

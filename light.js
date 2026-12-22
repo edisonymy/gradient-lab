@@ -49,7 +49,7 @@ window.Light=(()=>{
     for(const r of runs){
       const same=l=>l.of.filter(e=>r.of.includes(e)).length
       let l=[...old].filter(l=>moves||same(l)).sort((a,b)=>same(b)-same(a))[0]
-      if(!l){l=document.createElement('i');l.className='lit-mark';l.ariaHidden='true';g.prepend(l)}
+      if(!l){l=document.createElement('i');l.className='lit-mark';l.ariaHidden='true';g.append(l)}
       old.delete(l)
       const at=r.x+r.y*4,was=+l.dataset.at
       if(was&&at!==was)l.dataset.way=at>was?'next':'prev'

@@ -162,27 +162,28 @@ window.Light=(()=>{
     })
   }
   const line=(points,{x0,x1,max,w,h})=>{const a=points[0][0],b=points.at(-1)[0];return [...Array(161)].map((_,i)=>{const x=a+(b-a)*i/160;return `${i?'L':'M'}${((x-x0)/(x1-x0)*w).toFixed(1)} ${(h-along(points,x)[0]/max*h).toFixed(1)}`}).join('')}
-  /* What may come next, as many thin runs that add up where most of them go.
-     Give it the runs, or points as [when, value, spread] and it makes likely ones. */
+  /* What may come next, as fine lines from the least to the most, with the middle one bold.
+     They lie close where most runs go and open out where few do.
+     Give it the runs, or points as [when, value, spread]. */
   function runs(el,{runs,points,x0,x1,max}){
-    runs??=likely(points)
     const d=Math.min(2,devicePixelRatio||1),W=el.clientWidth,H=el.clientHeight,c=sheet(W*d,H*d),end=c.createLinearGradient(W*.86,0,W,0)
-    c.scale(d,d);c.lineWidth=.9;c.lineJoin='round';c.globalAlpha=Math.max(.04,Math.min(.6,2/Math.sqrt(runs.length)))
-    for(const run of runs){
-      const [first,...rest]=run.map(([x,v])=>[(x-x0)/(x1-x0)*W,H-v/max*H]);let [px,py]=first
-      c.beginPath();c.moveTo(px,py);for(const [x,y] of rest){c.quadraticCurveTo(px,py,(px+x)/2,(py+y)/2);px=x;py=y}c.lineTo(px,py);c.stroke()
+    const known=points??runs[0],from=known[0][0],to=known.at(-1)[0],steps=60
+    const column=[...Array(steps+1)].map((_,i)=>{
+      const x=from+(to-from)*i/steps,all=runs?.map(r=>along(r,x)[0]).sort((a,b)=>a-b),[v,s]=points?along(points,x):[]
+      return [(x-x0)/(x1-x0)*W,p=>H-Math.max(0,all?all[Math.floor(p*all.length)]:v+s*(p**.135-(1-p)**.135)/.1975)/max*H]
+    })
+    /* As many lines as there is room for where it opens widest. */
+    const wide=Math.max(...column.map(([,y])=>y(.02)-y(.98))),n=Math.max(4,Math.min(20,Math.round(wide/9)))*2+1
+    c.scale(d,d);c.lineJoin='round'
+    for(let k=0;k<n;k++){
+      const p=(k+.5)/n,mid=k*2===n-1;let px,py
+      c.lineWidth=mid?2.2:1;c.globalAlpha=mid?1:.62;c.beginPath()
+      for(const [x,y] of column){const h=y(p);px==null?c.moveTo(x,h):c.quadraticCurveTo(px,py,(px+x)/2,(py+h)/2);px=x;py=h}
+      c.lineTo(px,py);c.stroke()
     }
     /* It carries on past the edge, so it lets go there. */
     c.globalAlpha=1;c.globalCompositeOperation='destination-in';end.addColorStop(0,'#000');end.addColorStop(1,'transparent');c.fillStyle=end;c.fillRect(0,0,W,H)
     return shape(el,c)
-  }
-  function likely(points,n=220){
-    const a=points[0][0],b=points.at(-1)[0],mid=[...Array(61)].map((_,i)=>{const x=a+(b-a)*i/60;return [x,...along(points,x)]});let seed=7
-    const any=()=>(seed=seed*16807%2147483647)/2147483647,bell=()=>any()+any()+any()+any()-2
-    return [...Array(n)].map(()=>{
-      const waves=[1.5,.8,.5].map((w,k)=>[w*bell(),any()*6.3,(k+1)*3.2])
-      return mid.map(([x,v,s],i)=>[x,Math.max(0,v+s*waves.reduce((t,[w,p,f])=>t+w*Math.sin(p+f*i/60),0))])
-    })
   }
   /* Any amount over two directions, as light. f(x) gives a column, and that column gives 0 to 1 for each height. */
   function field(el,f,size=1400){

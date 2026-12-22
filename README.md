@@ -34,7 +34,7 @@ What a light can show:
 Some are drawn from your numbers:
 
 ```js
-// a forecast as many thin lines: when, value, spread
+// a forecast as fine lines, close together where it is likely: when, value, spread
 Light.runs(el, {points: [[0, 3, 0], [5, 5, 1], [10, 4, 2]], x0: 0, x1: 10, max: 8})
 
 // rows of numbers from 0 to 1, one band each

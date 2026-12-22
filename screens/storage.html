@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Storage</title>
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="../light.css">
+<style>
+@font-face{font-family:Funnel;src:url(../assets/fonts/funneldisplay.woff2);font-weight:300 800}
+:root{--paper:#f7f8f5;--ink:#1a201c;--muted:#5c655e;--accent:#2f7a66;--light-1:#3f9f88;--light-2:#d2ab4e;--light-3:#d2673f}
+[data-theme=dark]{--paper:#101412;--ink:#f0f3ef;--muted:#a1aaa3;--accent:#8fd6c1;--raised:#1b211e}
+.head h1{font:500 20px/1.2 Funnel;letter-spacing:-.03em}
+.sum{padding:8px 22px 14px}
+.sum p{display:flex;align-items:baseline;gap:9px;margin-bottom:14px}.sum b{font:300 60px/1 Funnel;letter-spacing:-.06em}.sum span{color:var(--muted)}
+.whole{display:flex;height:14px;border-radius:7px;overflow:hidden;background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.whole i{flex:var(--gb) 0 0;background:var(--tone);transition:opacity .4s}.whole .going{opacity:.34}
+.tabs{display:flex;padding:0 12px 4px;gap:2px}
+.tabs button{height:40px;padding:0 14px;border-radius:14px;color:var(--muted);font-weight:540}
+.tabs [aria-selected=true]{color:var(--ink);font-weight:620}
+.list{flex:1;min-height:0;overflow:auto;padding:0 12px 104px;scrollbar-width:none;--lit-foot:70px}
+.list button{position:relative;display:grid;grid-template-columns:26px 1fr 108px 40px;gap:14px;align-items:center;width:100%;height:62px;padding:0 10px;border-radius:18px;text-align:left}
+.list [role=meter]{--lit-h:8px;background:none}
+.list b{font-weight:560;display:block;color:var(--ink)}.list span{color:var(--muted);font-size:14.5px}.list button>span:last-child{color:var(--ink);font-size:16px;text-align:right}
+.pic{color:var(--ink)!important}
+footer{position:absolute;inset:auto 0 0;padding:16px 22px 22px}
+.main{width:100%}.main:disabled{opacity:.3}
+</style>
+<body><main class="phone">
+<header class="head"><h1>Storage</h1><button class="icon" data-i="search" aria-label="Search"></button><button class="icon" data-i="gear" aria-label="Settings"></button></header>
+<div class="sum"><p><b>212</b><span>of 256 GB</span></p><div class="whole" role="img" aria-label="212 of 256 GB used" data-ground></div></div>
+<div class="tabs" role="tablist" data-light><button role="tab" aria-selected="true" aria-controls="list">Size</button><button role="tab" aria-selected="false" aria-controls="list">Last used</button><button role="tab" aria-selected="false" aria-controls="list">Name</button></div>
+<div class="list" id="list" data-light></div>
+<footer><button class="main" data-i="trash" aria-label="Remove" data-light><span></span></button></footer>
+</main>
+<script src="../assets/icons.js"></script><script src="../light.js"></script><script src="screen.js"></script>
+<script>
+const apps=[['Photos','image',48.2,'Today',0],['Films','film',31.6,'3 weeks',.3],['Trail maps','map',18.4,'8 months',.95],['Recorder','speaker',9.2,'11 months',1],['Music','music',8.7,'Today',0],['Podcasts','headphones',7.9,'Yesterday',.03],['Chess','die',6.1,'5 months',.8],['Books','book',4.8,'2 days',.06],['Camera','camera',3.9,'Today',0],['Sketches','palette',3.4,'4 months',.7],['Messages','chat',2.9,'Today',0],['Trains','train',1.8,'Yesterday',.03],['Weather','cloud',1.1,'Today',0],['Timer','timer',.6,'2 weeks',.24],['Torch','lamp',.2,'1 month',.36],['Tickets','ticket',.2,'6 months',.84]]
+const list=document.getElementById('list'),go=document.querySelector('.main'),on=new Set(['Trail maps','Recorder']),tabs=document.querySelector('.tabs')
+/* Everything on the disk, freshest first, so what lies unused is at the end. What you choose is on its way out. */
+const whole=document.querySelector('.whole'),used=212-apps.reduce((t,a)=>t+a[2],0)
+whole.innerHTML=[['',,used],...[...apps].sort((a,b)=>a[4]-b[4])].map(a=>`<i data-n="${a[0]}" style="--gb:${a[2]};--tone:${a[0]?Light.at(a[4]):'color-mix(in srgb,var(--ink) 30%,var(--paper))'}"></i>`).join('')+'<i style="--gb:44"></i>'
+const count=()=>{const s=apps.filter(a=>on.has(a[0]));go.disabled=!s.length;for(const i of whole.children)i.classList.toggle('going',on.has(i.dataset.n));go.lastChild.textContent=s.reduce((t,a)=>t+a[2],0).toFixed(1)+' GB'}
+const draw=by=>{const order={Size:(a,b)=>b[2]-a[2],'Last used':(a,b)=>b[4]-a[4],Name:(a,b)=>a[0]<b[0]?-1:1}[by]
+ list.innerHTML=[...apps].sort(order).map(a=>`<button data-n="${a[0]}" aria-pressed="${on.has(a[0])}" ><span class="pic">${Icons.icon(a[1],24)}</span><span><b>${a[0]}</b>${a[3]}</span><i role="meter" aria-label="${a[2]} GB" aria-valuenow="${a[2]}" aria-valuemax="48.2" data-tone="${a[4]}" data-light></i><span>${a[2].toFixed(1)}</span></button>`).join('')}
+list.onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=b.dataset.n;on.has(n)?on.delete(n):on.add(n);b.ariaPressed=on.has(n);count()}
+choose(tabs,'aria-selected',b=>{draw(b.textContent);list.scrollTop=0})
+draw('Size');count()
+</script></body></html>

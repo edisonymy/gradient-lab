@@ -1,65 +1,88 @@
 # Gradient lab
 
-A browsable gradient toolkit. Pick one of six vibes (cosy, exact, bold, calm, playful, night), pick a form, and open any recipe to tune it. Everything comes from one recipe model, so a gradient, a pane of frosted glass, a painted anime sky, a lifted cloud, a branch of leaves or a cut-out shape is just a small object you can copy, change and render again.
+Gradients that belong to the interface they are in, and the pictures their colours come from.
 
-The page covers:
+Pick a picture and the lab lights five working screens with its colours: a home energy app, a music player, a dashboard, a form and a long list. Everything on them can be copied into an app. The second page has the pictures themselves.
 
-- Gradients and glass: fields, studio light, edges, fluted glass, dots, arcs, contours, halos, panes, veils and lenses.
-- Paint: anime skies, lifted clouds, leaves, wisps and interior window light, in eight palettes each.
-- Shapes: ten outlines (swash, ribbon, horizon, circle, path, cloud, mist, arc, blob, spill) with soft or feathered edges.
-- Vibe by form grid, product cards, small uses (panel, border, button and selection glow from one recipe), a hue picker, Shuffle and Pause motion.
+Live at https://edisonymy.github.io/gradient-lab/
 
-## Try it
+## In your app
 
-Live at https://edisonymy.github.io/gradient-lab/ (paint studio at https://edisonymy.github.io/gradient-lab/paint/studio.html).
+Two small files, no build step.
 
-## Open it locally
+```html
+<link rel="stylesheet" href="light.css">
+<script src="light.js"></script>
+<style>:root { --accent: #2f7d6b }</style>
 
-There is no build step. Serve the folder with any static server and open it in a browser:
+<nav data-light>
+  <button aria-current="page">Today</button>
+  <button>Week</button>
+  <button>Year</button>
+</nav>
+```
+
+`data-light` is all you add. The script reads what the element already says about itself, takes its size and corners, follows its changes and checks whether the ground is light or dark. Parts that arrive later are lit too.
+
+What a light can show:
+
+- **Where.** On tabs, a menu or a list, it moves to the item with `aria-current`, `aria-selected`, `aria-checked` or `aria-pressed`. On a form it moves to the field in use. On a button it comes from under the finger.
+- **How much.** On `role="meter"`, `role="progressbar"`, a range input, or a checkbox with `role="switch"`. `data-next` adds where the value is heading, and `data-ring` makes it round.
+- **What comes next.** Text with `aria-busy="true"` shows the lines that are on their way. A group that scrolls fades where there is more.
+- **A picture.** An `img` in `figure[data-light]` runs out into its card, and the card takes its colours.
+
+Some are drawn from your numbers:
+
+```js
+// a forecast as many thin lines: when, value, spread
+Light.runs(el, {points: [[0, 3, 0], [5, 5, 1], [10, 4, 2]], x0: 0, x1: 10, max: 8})
+
+// rows of numbers from 0 to 1, one band each
+Light.bands(el, [[.1, .7, .4], [.2, .9, .5]])
+
+Light.at(.6)      // the colour for a value from 0 to 1
+Light.from(img)   // three colours out of a picture
+Light.amount(el)  // after your code has changed a range input
+```
+
+The colours come from `--accent`, with a deeper end and a brighter one worked out for you. To choose all three, set `--light-1`, `--light-2` and `--light-3`, deepest first. Set them on `:root`, or on any part with a `data-palette` name of its own. `data-tone`, from 0 to 1, colours a meter by its value, along with the row that holds it.
+
+It works with a keyboard, with reduced motion and with high contrast colours.
+
+## Pictures
+
+`pictures.html` has gradients, glass, painted skies, leaves and window light, and shapes to cut them with. Open one to change its mood, form and hue, then copy the recipe, take its light, or save a PNG.
+
+A recipe is a small plain object. Load `assets/pigments.js`, `recipes.js` and `extras.js`, then:
+
+```js
+const spec = Lab.presets.honey
+const canvas = Lab.bake(spec, 752, 544)        // a still picture
+const colours = Lab.light(spec)                // its three light colours
+const other = Lab.variant('halo', 'night', 0)  // a new one from a form and a mood
+const warmer = Lab.recolour(spec, 40)          // the same one at another hue
+```
+
+To put a moving painting behind an element, use the standalone library in `paint/`. Its own page is at https://edisonymy.github.io/gradient-lab/paint/studio.html and `paint/README.md` has the options.
+
+## Run it here
 
 ```
 python -m http.server 8765
 ```
 
-Then open http://localhost:8765/ for the lab and http://localhost:8765/paint/studio.html for the paint studio. `paint/shapes.html` is the shape sheet. Opening index.html straight from disk may not work in every browser, so use a server.
+Then open http://localhost:8765/. Opening the files straight from disk may not work in every browser.
 
-## Layout
+## Files
 
-- `index.html`, `toolkit.css`, `toolkit.js`: the lab page.
-- `recipes.js`, `extras.js`: the recipe model and the named recipes (`window.Lab`).
-- `assets/pigments.js`: the paint engine the lab uses (`window.Pigment`).
-- `assets/art`: pre-rendered first frames, so the page paints quickly before the live shaders start.
+- `light.css`, `light.js`: the light. These two are all an app needs.
+- `index.html`, `lab.css`, `lab.js`: the lab.
+- `screens/`: the five screens. Their names and numbers are made up.
+- `pictures.html`, `toolkit.css`, `toolkit.js`: the picture page.
+- `recipes.js`, `extras.js`, `assets/pigments.js`: how the pictures are made.
+- `assets/art`: pictures drawn ahead of time, so pages open quickly.
 - `assets/icons.js`, `assets/fonts`: icons and web fonts.
-- `paint/`: a standalone paint library with its own studio. See `paint/README.md`.
-
-## Use it in your page
-
-The standalone library is the simplest way to put a painting behind an element. Copy `paint/paint.js` next to your page:
-
-```html
-<script src="paint.js"></script>
-<section id="hero" style="height:320px"></section>
-<script>
-  const art = Paint.mount(document.querySelector('#hero'), {preset: 'hero', scrim: 'dark'})
-  art.set({speed: 2})            // change any option later
-  // art.destroy()               // when the element goes away
-  const still = Paint.bake({kind: 'sky', palette: 'afterglow', width: 720, height: 290})
-</script>
-```
-
-Cut a painting to a shape by adding a `shape` option, for example `{kind: 'sky', palette: 'afterglow', shape: {type: 'swash', feather: 0.3}}`. The full list of kinds, palettes, shapes and options is in `paint/README.md`.
-
-The lab itself exposes its recipes on `window.Lab`. Load `assets/pigments.js`, `recipes.js` and `extras.js`, then:
-
-```js
-const spec = Lab.presets.honey                 // a recipe is a small plain object
-const canvas = Lab.bake(spec, 752, 544)        // render a still frame
-const css = Lab.properties(spec, false)        // CSS variables for panel, border, button and glow
-const other = Lab.variant('halo', 'night', 0)  // a new recipe from a form and a vibe
-const warmer = Lab.recolour(spec, 40)          // same recipe at another hue
-```
-
-In the lab, open any recipe and use the Recipe and CSS buttons to copy it.
+- `paint/`: the standalone paint library.
 
 ## Licence
 

@@ -250,32 +250,6 @@ function bake(spec,width,height){
   }
   return target
 }
-// The same ramp lights a panel, its rim, the thumb and the small pool
-// behind a selection. Only their coverage changes.
-function materials(spec,light){
-  const {ramp:r,ground}=info(spec)
-  const day=light??(ground==='light')
-  const low=r[1],high=r[5],mid=r[3]
-  const base=day?mix('#fffdf9',r[4],.103):mix('#111217',low,.21)
-  const tone=day?mix('#12131a',low,.45):mix('#fffcf6',r[6],.32)
-  const colour=day?mix(mid,low,.28):mix(high,r[4],.35)
-  const button=day?mix('#fffdf8',r[4],.45):mix('#fffcf7',high,.77)
-  const bright=mix(button,'#ffffff',.45),shade=mix(button,mid,.27)
-  const rim=day?mix(low,high,.31):mix(r[4],high,.35)
-  const panel=day?mix(base,mid,.104):mix(base,r[3],.14)
-  const ink=mix('#11141a',low,.24)
-  const tint=day?mix(r[2],r[3],.55):mix(high,r[4],.35)
-  const alpha=(hex,a)=>hex+Math.round(a*255).toString(16).padStart(2,'0')
-  return {base,tone,colour,ink,tint,mid,button,high:bright,shade,rim,panel,day,
-    face:'radial-gradient(ellipse at 34% 0%,'+bright+', transparent 77%),linear-gradient(137deg,'+button+','+shade+')',
-    edge:'linear-gradient(127deg,'+rim+','+alpha(colour,.47)+' 30%,'+alpha(mid,.23)+' 57%,'+alpha(rim,.89)+' 89%,'+bright+')',
-    wash:'radial-gradient(ellipse closest-side,'+alpha(tint,day?.27:.25)+','+alpha(tint,.124)+' 46%,'+alpha(tint,0)+')',
-    sheet:'radial-gradient(ellipse at 83% 112%,'+panel+', '+base+' 80%)'}
-}
-function properties(s,day){
-  const m=materials(s,day)
-  return Object.entries(m).filter(([k])=>k!=='day').map(([k,v])=>'--'+k+':'+v).join(';')
-}
 function recolour(spec,hue,vibe=spec.vibe){
   const out={...spec,hue:turn(Math.round(hue)),vibe}
   if(spec.tones){
@@ -293,8 +267,17 @@ function edition(s){
   const key=s.form
   return camera[key]?'paint':key==='pane'?'fable':['glass','lens','veil'].includes(key)?'neon':s.edition||'classic'
 }
-window.Lab={recolour,editions,edition,vibes,forms,keys,optics,lifts,camera,cuts,cutDefaults,stocks,bank,title,
+/* The same recipe as light for an interface: its shadow, its middle and its bright end,
+   each at a strength that works beside text. Yellow needs to be lighter than blue to look as clear. */
+function light(spec){
+  const {ramp}=info(spec),near=h=>.07*Math.cos((h-95)*Math.PI/180)
+  return [2,4,5].map((i,k)=>{
+    const [,c,h]=P.lch(ramp[i])
+    return P.mapped([.62,.68,.75][k]+near(h),Math.min(.16,Math.max(.085,c*1.15)),h)
+  })
+}
+window.Lab={light,recolour,editions,edition,vibes,forms,keys,optics,lifts,camera,cuts,cutDefaults,stocks,bank,title,
   presets,wall,shapes,skySet,behaviour,info,mix,turn,cut,recipe,scene,variant,pigment,
-  bake,flutes,surface,materials,properties}
+  bake,flutes,surface}
 })()
 

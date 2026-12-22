@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Power</title>
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="../light.css">
+<style>
+:root{--light-1:#6f86c9;--light-2:#c77f9d;--light-3:#ef9149}
+h1,h2{font-family:Outfit}.head h1{font-size:19px;font-weight:500}
+.sum{padding:12px 22px 14px;display:flex;align-items:baseline;gap:10px}
+.sum b{font:300 60px/1 Outfit;letter-spacing:-.045em}.sum span{color:var(--muted)}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);margin:0 14px}
+.tabs button{height:42px;border-radius:15px;font-weight:500;color:var(--muted);transition:color .25s}
+.tabs [aria-selected=true]{color:var(--ink);font-weight:600}
+.use{padding:40px 22px 0;flex:1;display:flex;flex-direction:column;min-height:0;isolation:isolate;position:relative}
+.bars{flex:1;display:grid;grid-template-columns:repeat(24,1fr);align-items:end;position:relative;touch-action:none;cursor:ew-resize;border-radius:8px}
+.bars i{height:calc(var(--k)*100%);margin:0 2px;border-radius:4px 4px 2px 2px;background:var(--tone);mask:linear-gradient(0deg,rgb(0 0 0/.3),#000 78%);transition:opacity .25s}
+/* Expected: its height is sharp, the rest of it is not there yet. */
+.bars i.next{background:linear-gradient(in oklab,var(--tone) 3px,var(--thin) 34%);mask:linear-gradient(#000 3px,rgb(0 0 0/calc(var(--lit-much)*.42)) 5px,rgb(0 0 0/calc(var(--lit-much)*.28)) 50%,rgb(0 0 0/.16))}
+.bars.held i:not(.here){opacity:.42}.bars i.here{background:var(--tone);mask:none}
+/* A light behind the hour under your finger. */
+.ground{position:absolute;inset:0 auto 28px calc(22px + (100% - 44px)*(var(--at) + .5)/24);width:150px;translate:-50% 0;z-index:-1;opacity:0;background:var(--here);mask:var(--lit-grain) intersect,radial-gradient(50% 92% at 50% 100%,var(--lit-lost));transition:left .3s var(--lit-ease),background .3s,opacity .3s}
+.use:has(.held) .ground{opacity:calc(var(--lit-much)*.42)}
+.mark{position:absolute;left:calc((var(--at) + .5)/24*100%);bottom:calc(var(--k)*100% + 7px);translate:-50% 0;font-size:14px;color:var(--muted);pointer-events:none;transition:opacity .2s}.mark.now{color:var(--ink);font-weight:600}.held .mark{opacity:0}
+.axis{position:relative;color:var(--muted);font-size:13px;height:28px}.axis span{position:absolute;bottom:0;left:calc(var(--h)/24*100%);translate:calc(var(--h)/24*-100%) 0}.axis span{transition:opacity .2s}.axis .at{color:var(--ink);font-weight:600;left:calc((var(--at) + .5)/24*100%);translate:clamp(-82%,(.5 - (var(--at) + .5)/24)*64% - 50%,-18%) 0}
+.use:has(.held) .axis span:not(.at){opacity:0}
+.run{padding:18px 22px 10px}
+.run h2{font-size:17px;font-weight:500}
+.run li{display:grid;grid-template-columns:30px 1fr auto;column-gap:12px;align-items:center;padding:11px 0 12px}
+.run li+li{border-top:1px solid var(--rule)}
+.run svg{color:var(--muted);grid-row:span 2}
+.run b{font-weight:550}.run li span{color:var(--muted);font-size:15px}
+.run [role]{grid-column:2/4;margin-top:9px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);height:74px;padding:4px 14px 12px;border-top:1px solid var(--rule)}
+nav button{display:grid;place-items:center;color:var(--muted);border-radius:18px}
+nav [aria-current=page]{color:var(--ink)}
+</style>
+<body><main class="phone">
+<header class="head"><h1>Today</h1><button class="icon" aria-label="Calendar" data-i="calendar"></button><button class="icon" aria-label="Settings" data-i="gear"></button></header>
+<p class="sum" aria-live="polite"><b></b><span></span></p>
+<div class="tabs" role="tablist" data-light><button role="tab" aria-selected="true" aria-controls="use">Day</button><button role="tab" aria-selected="false" aria-controls="use">Week</button><button role="tab" aria-selected="false" aria-controls="use">Month</button><button role="tab" aria-selected="false" aria-controls="use">Year</button></div>
+<section class="use" id="use" role="tabpanel" data-ground><i class="ground"></i><div class="bars" role="slider" tabindex="0" aria-label="Hour" aria-valuemin="0" aria-valuemax="23"></div><p class="axis"><span style="--h:0">00</span><span style="--h:6">06</span><span class="at"></span><span style="--h:19">18</span><span style="--h:24">24</span></p></section>
+<section class="run"><h2>Running</h2><ul>
+<li><span data-i="refresh" data-s="24"></span><b>Washer</b><span>38 min</span><div role="progressbar" aria-label="Washer" aria-valuenow="56" data-tone=".3" data-light></div></li>
+<li><span data-i="taxi" data-s="24"></span><b>Car</b><span>62%, 80% by 07:00</span><div role="progressbar" aria-label="Car" aria-valuenow="62" data-next="80" data-tone="0" data-light></div></li>
+<li><span data-i="timer" data-s="24"></span><b>Dishwasher</b><span>01:30</span></li></ul></section>
+<nav data-light><button aria-label="Today" aria-current="page" data-i="bars"></button><button aria-label="Prices" data-i="coins"></button><button aria-label="Devices" data-i="power"></button><button aria-label="Home" data-i="home"></button></nav>
+</main>
+<script src="../assets/icons.js"></script><script src="../light.js"></script><script src="screen.js"></script>
+<script>
+const now=14,price=[.06,.03,0,0,.04,.1,.3,.52,.46,.34,.28,.24,.2,.22,.3,.46,.74,.96,1,.9,.62,.42,.26,.14]
+const kw=[.21,.19,.18,.18,.2,.24,.46,.82,.74,.41,.36,.39,.62,.58,1,.5,.62,.9,1.3,1.18,.82,.6,.42,.3]
+const bars=document.querySelector('.bars'),[big,small]=document.querySelector('.sum').children,at=document.querySelector('.at'),full=1.52
+bars.insertAdjacentHTML('beforeend',kw.map((k,i)=>`<i class="${i>now?'next':''}" style="--k:${k/full};--tone:${Light.at(price[i])};--thin:${Light.at(price[i]-.42)}"></i>`).join(''))
+const pence=h=>Math.round(9+price[h]*22)+'p',spot=h=>`--at:${h};--k:${kw[h]/full}`
+bars.insertAdjacentHTML('beforeend',[2,now,18].map(h=>`<p class="mark${h===now?' now':''}" style="${spot(h)}">${pence(h)}</p>`).join(''))
+const show=(h,held)=>{h=Math.max(0,Math.min(23,h))
+ bars.classList.toggle('held',held);document.querySelector('.ground').style.cssText=`--at:${h};--here:${Light.at(price[h])}`;[...bars.querySelectorAll('i')].forEach((b,i)=>b.classList.toggle('here',i===h))
+ big.textContent=held?kw[h].toFixed(1)+' kW':'£2.84';small.textContent=held?pence(h):'11.6 kWh'
+ at.textContent=held?String(h).padStart(2,0)+':00':'Now';at.style.setProperty('--at',h);bars.ariaValueNow=h;bars.ariaValueText=`${h}:00, ${kw[h]} kW, ${pence(h)}`}
+const hour=e=>Math.floor((e.clientX-bars.getBoundingClientRect().left)/bars.clientWidth*24)
+bars.onpointermove=bars.onpointerdown=e=>show(hour(e),true);bars.onpointerleave=bars.onpointerup=bars.onblur=()=>show(now,false)
+bars.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();show(+bars.ariaValueNow+d,true)}}
+show(now,false)
+choose(document.querySelector('.tabs'),'aria-selected');choose(document.querySelector('nav'),'aria-current')
+
+</script></body></html>

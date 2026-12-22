@@ -1,0 +1,82 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Listen</title>
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="../light.css">
+<style>
+:root{--paper:#f8f6f3;--ink:#29212b;--muted:#675d66;--accent:#7a4a78;--light-1:#7568ad;--light-2:#c0648a;--light-3:#dd9440}
+[data-theme=dark]{--paper:#141016;--ink:#f6f1f3;--muted:#afa3ad;--accent:#dcb0d6}
+.over{display:flex;justify-content:space-between;padding:14px 12px 0;position:relative;z-index:1}
+/* The recording itself: low sounds at the bottom, high ones at the top. Now stays put and the sound comes through it. */
+.sound{--now:50%;flex:1;min-height:0;margin-top:-30px;position:relative;overflow:hidden;touch-action:none;cursor:grab;isolation:isolate;mask:linear-gradient(transparent 4%,#000 24% 60%,rgb(0 0 0/.72) 74%,rgb(0 0 0/.3) 88%,transparent)}
+.sound:active{cursor:grabbing}
+.tape{position:absolute;inset:0 auto 0 0;width:300%;will-change:transform}
+.ahead{position:absolute;inset:0 0 0 var(--now);backdrop-filter:blur(3px);background:color-mix(in srgb,var(--paper) 60%,transparent)}
+.sound::after{content:"";position:absolute;inset:12% auto 0 var(--now);width:1px;opacity:.55;background:linear-gradient(0deg,transparent,var(--ink) 24% 60%,transparent)}
+.sub{padding:20px 26px 0;display:flex;align-items:center;gap:12px}
+.sub h1{font:400 36px/1.1 Newsreader;letter-spacing:-.02em}.sub div{flex:1}.sub p{color:var(--muted)}
+.whole{padding:12px 26px 0}
+.t{display:flex;justify-content:space-between;color:var(--muted);font-size:14px}
+.keys{display:flex;align-items:center;justify-content:center;gap:26px;padding:16px 0 34px}
+.keys .icon{color:var(--ink);width:52px;height:52px}
+.play{width:76px;height:76px;border-radius:50%;display:grid;place-items:center}
+</style>
+<body><main class="phone" data-ground>
+<div class="over"><button class="icon" data-i="down" aria-label="Close"></button><button class="icon" data-i="list" aria-label="Queue"></button></div>
+<div class="sound" aria-hidden="true"><div class="tape"></div><div class="ahead"></div></div>
+<div class="sub"><div><h1>Last light</h1><p>Moorland, October</p></div><button class="icon" data-i="heart" aria-label="Save"></button></div>
+<div class="whole"><input type="range" aria-label="Position" min="0" max="2520" value="920" data-light><p class="t"><span id="now"></span><span>42:00</span></p></div>
+<div class="keys"><button class="icon" data-i="skip" data-s="26" aria-label="Back" style="scale:-1 1"></button><button class="play" data-i="play" data-s="30" aria-label="Play" data-light></button><button class="icon" data-i="skip" data-s="26" aria-label="Next"></button></div>
+</main>
+<script src="../assets/icons.js"></script><script src="../light.js"></script><script src="screen.js"></script>
+<script>
+/* A made-up evening, one loop of 16 seconds. Height is pitch. */
+const loop=16,notes=[];let seed=5
+const any=(a=0,b=1)=>a+(b-a)*((seed=seed*16807%2147483647)/2147483647),put=(t,d,p,k,w=1)=>notes.push({t:t%loop,d,p,k,w}),arch=u=>Math.sin(Math.PI*u)
+/* Slow rising calls, each quicker than the last, that hurry into a trill. */
+const curlew=(t,n,far=1)=>{
+  for(let i=0;i<n;i++){const d=.74-i*.11,l=.2+i*.022+any(-.012,.012),r=.075+i*.02,a=any(2,3.4);put(t,d,u=>l+r*u**a-.01*arch(u),far*(.72+i*.09));t+=d+.34-i*.09}
+  const m=17;for(let i=0;i<m;i++){const s=arch((i+1)/(m+2)),d=.082+.03*s,l=.25+.085*s+any(-.006,.006);put(t,d,u=>l+(.03+.035*s)*arch(u**.8),far*(.4+.6*s));t+=d+.052-.03*s}
+}
+/* A long song made of short figures, each said a few times. */
+const lark=(t,to,far=1)=>{
+  for(const t0=t;t<to;t+=any(.03,.24)){
+    const l=any(.5,.78),w=any(.03,.14)*(any()<.5?-1:1),b=any(-.05,.06),d=any(.03,.12),n=Math.round(any(1,any()<.3?8:3)),k=far*any(.5,1)*Math.min(1,(t-t0)/1.4+.25,(to-t)/1.2+.2)
+    for(let i=0;i<n;i++,t+=d+any(.012,.04)){const j=any(-.008,.008);put(t,d*any(.85,1.1),u=>l+j+w*u+b*arch(u),k*any(.75,1))}
+  }
+}
+/* Ticks that come quicker as it climbs, and sink as it glides down. */
+const pipit=(t,far=1)=>{for(let i=0;i<26;i++){const u=i/25,l=.6+.13*arch(u**.7)-.1*u;put(t,.035+.03*u,v=>l-(.03+.05*u)*v,far*(.45+.55*arch(u)));t+=.2-.12*arch(u*.8+.1)}}
+/* One thin, falling note. */
+const plover=(t,l,far=1)=>put(t,any(.42,.56),u=>l+.022*arch(u)-.03*u,far)
+/* The hum of a snipe's tail as it dives. */
+const snipe=(t,far=1)=>{for(let i=0;i<13;i++){const u=i/12;put(t+i*.1,.085,()=>.1+.035*u,far*arch((i+1)/14),2.1)}}
+curlew(7.5,4);pipit(7.1,.95);snipe(8.2,.8);lark(11.7,15.9);plover(12.5,.36,.9);plover(14.4,.345,.7);snipe(13.1,.7)
+lark(3.2,6.2,.8);plover(.9,.38);plover(2.3,.36,.8);snipe(4.6);curlew(.6,2,.4);pipit(16.2,.5)
+const bump=(v,s)=>Math.exp(-v*v/(2*s*s)),tape=document.querySelector('.tape'),sound=tape.parentElement,pos=document.querySelector('[type=range]')
+/* Uneven, and the same again after each loop. */
+const rough=Float32Array.from({length:4096},()=>any()),spot=(i,j)=>rough[(i*131+j*1709)&4095]
+const swell=(x,wide)=>{const i=Math.floor(x),u=(1-Math.cos((x-i)*Math.PI))/2;return spot(i%wide,3)*(1-u)+spot((i+1)%wide,3)*u}
+const paint=()=>{
+  /* The tape is three screens long and one loop is two of them, so it starts again without a seam. */
+  Light.field(tape,s=>{
+    const t=(s*1.5+.94)%1*loop,gust=.35+.65*(.6*swell(t*.75,12)+.4*swell(t*3,48)),col=Math.floor(t*90),near=notes.filter(n=>t>n.t-.02&&t<n.t+n.d+.7)
+      .map(n=>{const u=(t-n.t)/n.d,on=u<=1;return [n.p(Math.max(0,Math.min(1,u))),(on?.0072:.012)*n.w,(on?Math.min(1,Math.max(0,u*7+.25))*Math.min(1,(1-u)*4+.4):.24*Math.exp((1-u)*n.d*6))*n.k**.55]})
+    return y=>{
+      /* Wind is low and rough. */
+      const r=spot(col,Math.floor(y*340));let a=gust*Math.exp(-y/(.04+.13*gust))*(.5+.5*r)
+      for(const [p,w,k] of near)a=Math.max(a,k*bump(y-p,w))
+      return Math.min(1,a+.05*r)
+    }
+  },1800)
+}
+let t=920,run=0,last;const play=document.querySelector('.play'),still=matchMedia('(prefers-reduced-motion:reduce)')
+const go=to=>{
+  t=(to+2520)%2520;const s=Math.floor(t)
+  if(+pos.value!==s){pos.value=s;Light.amount(pos)}
+  tape.style.transform=`translateX(${-((still.matches?s:t)%loop)/loop/1.5*100}%)`
+  now.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,0)}`
+}
+const step=n=>{if(!run)return;go(t+(n-last)/1000);last=n;run=requestAnimationFrame(step)}
+play.onclick=()=>{run?(cancelAnimationFrame(run),run=0):(last=performance.now(),run=requestAnimationFrame(step));play.innerHTML=Icons.icon(run?'pause':'play',30);play.ariaLabel=run?'Pause':'Play'}
+pos.addEventListener('input',()=>go(+pos.value))
+sound.onpointerdown=e=>{sound.setPointerCapture(e.pointerId);let x=e.clientX;sound.onpointermove=m=>{go(t-(m.clientX-x)/tape.clientWidth*loop*1.5);x=m.clientX};sound.onpointerup=sound.onpointercancel=()=>sound.onpointermove=null}
+paint();new ResizeObserver(paint).observe(sound);go(t)
+</script></body></html>

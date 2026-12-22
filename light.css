@@ -1,0 +1,193 @@
+/* light.css
+   Give it three colours, or only your accent. The rest comes from the part it is on. */
+
+@property --light-1{syntax:'<color>';inherits:true;initial-value:#7480c8}
+@property --light-2{syntax:'<color>';inherits:true;initial-value:#cf7d97}
+@property --light-3{syntax:'<color>';inherits:true;initial-value:#f0a05a}
+@property --lit-1{syntax:'<color>';inherits:true;initial-value:#7480c8}
+@property --lit-2{syntax:'<color>';inherits:true;initial-value:#cf7d97}
+@property --lit-3{syntax:'<color>';inherits:true;initial-value:#f0a05a}
+@property --lit-v{syntax:'<number>';inherits:true;initial-value:0}
+@property --lit-l{syntax:'<length>';inherits:true;initial-value:0px}
+@property --lit-r{syntax:'<length>';inherits:true;initial-value:0px}
+@property --lit-t{syntax:'<length>';inherits:true;initial-value:0px}
+@property --lit-b{syntax:'<length>';inherits:true;initial-value:0px}
+@property --lit-x{syntax:'<percentage>';inherits:true;initial-value:50%}
+@property --lit-up{syntax:'<number>';inherits:true;initial-value:0}
+
+:where(:root,[data-palette]){
+  /* Like daylight: your accent, leaning to the sky's blue where it is deep and the sun's yellow where it is bright. */
+  --light-1:oklch(from var(--accent,#7480c8) .63 min(.1,c*1.3) calc(h + clamp(-30,mod(455 - h,360) - 180,30)));
+  --light-2:oklch(from var(--accent,#7480c8) .69 min(.115,c*1.3) h);
+  --light-3:oklch(from var(--accent,#7480c8) .79 min(.125,c*1.3) calc(h + clamp(-46,mod(275 - h,360) - 180,46)));
+  /* One side is sharp. The other lets go. */
+  --lit-lost:#000,rgb(0 0 0/.88) 16%,rgb(0 0 0/.64) 34%,rgb(0 0 0/.36) 54%,rgb(0 0 0/.14) 75%,rgb(0 0 0/.04) 90%,transparent;
+}
+:where(:root){--lit-ease:cubic-bezier(.22,.8,.24,1);--lit-grain:linear-gradient(#000 0 0)}
+:root{transition:--light-1 .8s,--light-2 .8s,--light-3 .8s}
+/* The same colours come up brighter on a dark ground. light.js reads which it is. */
+:root,[data-ground=light]{--lit-much:1;--lit-lift:0}
+[data-ground=dark]{--lit-much:1.5;--lit-lift:.09}
+:root,[data-palette],[data-ground]{
+  --lit-1:oklch(from var(--light-1) calc(l + var(--lit-lift)) c h);
+  --lit-2:oklch(from var(--light-2) calc(l + var(--lit-lift)) c h);
+  --lit-3:oklch(from var(--light-3) calc(l + var(--lit-lift)) c h);
+  --lit-scale:var(--lit-1),color-mix(in oklch,var(--lit-1),var(--lit-2)) calc(27%*var(--lit-k,1)),var(--lit-2) calc(54%*var(--lit-k,1)),color-mix(in oklch,var(--lit-2),var(--lit-3)) calc(77%*var(--lit-k,1)),var(--lit-3) calc(100%*var(--lit-k,1));
+  /* Where it thins out it goes back down the scale, as a sunset does. Dim yellow would be brown. */
+  --lit-thin:var(--lit-1) 34%,color-mix(in oklch,var(--lit-1),var(--lit-2)) 61%,var(--lit-2) 88%,color-mix(in oklch,var(--lit-2),var(--lit-3) 45%);
+}
+[data-light]{position:relative;isolation:isolate}
+
+/* Where: one light lies across the whole group, and the chosen one shows its part of it */
+.lit-mark{
+  --lit-fall:180deg;--lit-soft:#000,rgb(0 0 0/.3);--lit-rim:#000,rgb(0 0 0/.36);
+  position:absolute;z-index:-1;pointer-events:none;border-radius:var(--lit-round);
+  left:var(--lit-l);right:var(--lit-r);top:var(--lit-t);bottom:var(--lit-b);
+  transition:--lit-l .44s var(--lit-ease),--lit-r .44s var(--lit-ease),--lit-t .44s var(--lit-ease),--lit-b .44s var(--lit-ease),opacity .3s;
+}
+.lit-mark[data-way=next]{transition-duration:.5s,.28s,.5s,.28s,.3s}
+.lit-mark[data-way=prev]{transition-duration:.28s,.5s,.28s,.5s,.3s}
+.lit-mark.out{opacity:0}.lit-mark[data-way=joins]{transition-duration:.2s;transition-delay:.1s}
+@starting-style{.lit-mark{opacity:0}}
+.lit-mark[data-fall=up]{--lit-fall:0deg}
+/* A row carries on across the page, so its light lets go there. */
+.lit-mark:is([data-fall=right],[data-fall=left]){--lit-soft:var(--lit-lost);--lit-rim:#000,rgb(0 0 0/.3) 12%,transparent 34%}
+.lit-mark[data-fall=right]{--lit-fall:90deg;--lit-cut:0 20% 0 0}
+.lit-mark[data-fall=left]{--lit-fall:270deg;--lit-cut:0 0 0 20%}
+.lit-mark::before,.lit-mark::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;
+  background:linear-gradient(to bottom right in oklab,var(--lit-of)) calc(-1*max(0px,var(--lit-l))) calc(-1*max(0px,var(--lit-t)))/calc(100% + max(0px,var(--lit-l)) + max(0px,var(--lit-r))) calc(100% + max(0px,var(--lit-t)) + max(0px,var(--lit-b))) no-repeat;
+}
+.lit-mark::before{--lit-of:var(--lit-thin);opacity:calc(var(--lit-much)*.32);mask:var(--lit-grain) intersect,linear-gradient(var(--lit-fall),var(--lit-soft))}
+.lit-mark::after{
+  --lit-of:var(--lit-scale);padding:1px;opacity:.72;clip-path:inset(var(--lit-cut,0));
+  mask:linear-gradient(var(--lit-fall),var(--lit-rim)) intersect,linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+}
+.lit-mark:is([data-fall=right],[data-fall=left])::before{--lit-of:var(--lit-1),var(--lit-2) 42%;opacity:calc(var(--lit-much)*.22)}
+/* Something with a colour of its own is lit in that colour. */
+.lit-mark[data-own]::before,.lit-mark[data-own]::after{background:linear-gradient(in oklab,var(--lit-own))}
+[data-light] :is([aria-current]:not([aria-current=false]),[aria-pressed=true],[aria-checked=true],[aria-selected=true]):not([data-own]) svg,[data-light][aria-pressed=true] svg{stroke:url(#light-ink)}
+#light-ink{--lit-deep:.58}[data-ground=dark]>#light-ink{--lit-deep:1}
+#light-ink stop:nth-child(1){stop-color:oklch(from var(--lit-1) min(l,var(--lit-deep)) c h)}
+#light-ink stop:nth-child(2){stop-color:oklch(from var(--lit-2) min(l,var(--lit-deep)) c h)}
+#light-ink stop:nth-child(3){stop-color:oklch(from var(--lit-3) min(l,var(--lit-deep)) c h)}
+/* Its own fill makes way for the light. */
+[data-light]:not(form) :is([aria-current]:not([aria-current=false]),[aria-pressed=true],[aria-checked=true],[aria-selected=true]):not([data-light]),
+form[data-light] :is(input,textarea,select):not([type=range],[type=checkbox],[type=radio]):focus{background-color:transparent}
+
+/* Pressed: plain until a finger or a pointer is on it, then lit from inside, brightest there */
+button[data-light]{transition:--lit-x .5s var(--lit-ease),--lit-up .5s var(--lit-ease),scale .2s var(--lit-ease)}
+button[data-light]::before,button[data-light]::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;opacity:var(--lit-up);background:linear-gradient(100deg in oklab,var(--lit-scale))}
+button[data-light]::before{
+  opacity:calc(var(--lit-much)*var(--lit-up)*.6);background:linear-gradient(100deg in oklab,var(--lit-thin));
+  mask:var(--lit-grain) intersect,radial-gradient(calc(90% + var(--lit-up)*60%) calc(78% + var(--lit-up)*90%) at var(--lit-x) 108%,var(--lit-lost));
+}
+button[data-light]::after{padding:1px;mask:radial-gradient(80% 96% at var(--lit-x) 100%,var(--lit-lost)) intersect,linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+@media (hover:hover){button[data-light]:hover:enabled{--lit-up:.6}}
+button[data-light][aria-pressed=true]{--lit-up:.8}
+button[data-light]:active:enabled{--lit-up:1;scale:.975;transition-duration:.12s,.16s,.12s}
+
+/* How much: the colours belong to the whole range, so a part shows only its share */
+:is([role=meter],[role=progressbar])[data-light]{--lit-h:6px;height:var(--lit-h);border-radius:99px;background:color-mix(in srgb,currentColor 10%,transparent);overflow:hidden;transition:--lit-v .7s var(--lit-ease)}
+:is([role=meter],[role=progressbar])[data-light]::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;
+  background:var(--lit-tone,linear-gradient(90deg in oklab,var(--lit-scale)));
+  clip-path:inset(0 calc(100% - var(--lit-v)*100%) 0 0 round 99px);
+}
+/* What is still under way trails off behind its front. */
+[role=progressbar][data-light]::before{mask:linear-gradient(90deg,rgb(0 0 0/.28),#000 calc(var(--lit-v)*100%))}
+/* and where it is heading, soft because it is not there yet */
+[data-next][data-light]::before{mask:linear-gradient(90deg,#000 calc(min(var(--lit-v),var(--lit-next))*100%),rgb(0 0 0/.36) calc(var(--lit-v)*100%))}
+[data-next][data-light]::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;
+  background:var(--lit-tone-thin,var(--lit-tone,linear-gradient(90deg in oklab,var(--lit-thin))));
+  mask:linear-gradient(90deg,transparent calc(var(--lit-v)*100%),rgb(0 0 0/.62) calc(var(--lit-v)*100%),transparent calc(var(--lit-next)*100%));
+}
+[data-ring][data-light]{--lit-h:9px;height:auto;aspect-ratio:1;border-radius:50%;overflow:visible;background:none}
+[data-ring][data-light]::before,[data-ring][data-light]::after{
+  content:"";position:absolute;inset:0;border-radius:50%;padding:var(--lit-h);clip-path:none;
+  background:conic-gradient(in oklab,var(--lit-scale));
+  mask:conic-gradient(rgb(0 0 0/.1),#000 calc(var(--lit-v)*360deg),transparent 0) intersect,linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+}
+[data-ring][data-light]::after{background:currentColor;opacity:.1;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+input[data-light]{
+  --lit-share:calc(var(--lit-edge,0px) + (100% - 2*var(--lit-edge,0px))*var(--lit-v));--lit-k:calc(1/max(var(--lit-v),.02));
+  appearance:none;box-sizing:border-box;margin:0;padding:0;color:inherit;cursor:pointer;background:none padding-box no-repeat;
+  background-image:
+    linear-gradient(90deg,color-mix(in srgb,var(--lit-ground,Canvas) 76%,transparent),transparent),
+    linear-gradient(90deg in oklab,var(--lit-scale)),
+    linear-gradient(color-mix(in srgb,currentColor 12%,transparent) 0 0);
+  background-size:var(--lit-share) 100%,var(--lit-share) 100%,auto;
+}
+input[type=range][data-light]{--lit-edge:13px;display:block;width:100%;height:32px;border:12px solid transparent;border-inline-width:0;border-radius:9px/21px}
+input[type=range][data-light]::-webkit-slider-thumb{
+  appearance:none;width:26px;height:26px;border-radius:50%;border:8px solid #fff;background:var(--lit-tone);
+  box-shadow:0 0 0 .5px rgb(0 0 0/.14),0 2px 7px rgb(0 0 0/.2);transition:border-width .2s,box-shadow .3s
+}
+input[type=range][data-light]::-moz-range-thumb{box-sizing:border-box;width:26px;height:26px;border-radius:50%;border:8px solid #fff;background:var(--lit-tone);box-shadow:0 0 0 .5px rgb(0 0 0/.14),0 2px 7px rgb(0 0 0/.2)}
+input[type=range][data-light]:active::-webkit-slider-thumb{border-width:6px;box-shadow:0 0 0 .5px rgb(0 0 0/.14),0 2px 7px rgb(0 0 0/.2),0 0 0 11px color-mix(in oklab,var(--lit-tone) 18%,transparent)}
+input[role=switch][data-light]{--lit-v:0;--lit-scale:oklch(from var(--lit-2) min(l,.66) c h) 0 100%;flex:none;width:50px;height:30px;border-radius:15px;transition:--lit-v .34s var(--lit-ease)}
+input[role=switch][data-light]:checked{--lit-v:1}
+input[role=switch][data-light]::before{content:"";position:absolute;top:3px;left:calc(3px + var(--lit-v)*20px);width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgb(0 0 0/.24)}
+
+/* How sure: light.js cuts the shape, the colours stay live */
+[data-shape]{position:relative}
+[data-shape]>i{
+  --lit-cut:var(--lit-shape,linear-gradient(transparent 0 0)) 0 0/100% 100%;
+  position:absolute;inset:0;mask:linear-gradient(90deg,#000 33%,transparent 66%) 0 0/300% 100%;animation:light-open 1.6s var(--lit-ease);
+}
+[data-shape]>i::before,[data-shape]>i::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg in oklab,var(--lit-thin));mask:var(--lit-cut)}
+[data-shape]>i::after{background:linear-gradient(0deg in oklab,var(--lit-scale));mask:var(--lit-cut) intersect,var(--lit-cut)}
+@keyframes light-open{from{mask-position:100% 0}to{mask-position:0 0}}
+
+/* Numbers in rows: each row runs from one number to the next, and the rows stay apart */
+[data-bands]{display:grid;grid-auto-rows:1fr;gap:3px}
+[data-bands]>i{border-radius:3px}
+
+/* Not here yet: the element's own lines, with a light reading along them. Then the words come out of it. */
+[aria-busy][data-light]{min-height:1lh}
+[aria-busy=true][data-light]{-webkit-text-fill-color:transparent}[aria-busy=true][data-light]>*{visibility:hidden}
+[aria-busy=true][data-light]::before,[aria-busy=true][data-light]::after{
+  content:"";position:absolute;inset:0;
+  --lit-lines:repeating-linear-gradient(transparent 0 .12lh,rgb(0 0 0/.6) .3lh,#000 .42lh .6lh,rgb(0 0 0/.6) .72lh,transparent .9lh 1lh);
+}
+[aria-busy=true][data-light]::before{background:currentColor;opacity:.08;mask:var(--lit-lines) intersect,linear-gradient(90deg,#000 80%,transparent)}
+[aria-busy=true][data-light]::after{
+  background:linear-gradient(100deg in oklab,var(--lit-scale));opacity:calc(var(--lit-much)*.5);
+  mask:var(--lit-lines) intersect,linear-gradient(103deg,transparent 12%,rgb(0 0 0/.16) 34%,#000 61%,transparent 66%) 0/300% 100%;
+  animation:light-read 1.7s linear infinite;
+}
+@keyframes light-read{from{mask-position:0 0,100% 0}to{mask-position:0 0,0 0}}
+[aria-busy=false][data-light]{animation:light-clear .8s var(--lit-ease)}
+@keyframes light-clear{from{mask:linear-gradient(90deg,#000 33%,transparent 66%) 100% 0/300% 100%}to{mask:linear-gradient(90deg,#000 33%,transparent 66%) 0 0/300% 100%}}
+
+/* More beyond this edge: what carries on lets go there */
+[data-scrolls]{
+  --lit-turn:180deg;
+  mask:
+    linear-gradient(var(--lit-turn),rgb(0 0 0/calc(1 - var(--lit-before))),#000 44px) intersect,
+    linear-gradient(calc(var(--lit-turn) + 180deg),rgb(0 0 0/calc(1 - var(--lit-after))) var(--lit-foot,0px),rgb(0 0 0/calc(1 - var(--lit-after)*.86)) calc(var(--lit-foot,0px) + 16px),rgb(0 0 0/calc(1 - var(--lit-after)*.4)) calc(var(--lit-foot,0px) + 42px),#000 calc(var(--lit-foot,0px) + 72px));
+}
+[data-scrolls=x]{--lit-turn:90deg}
+
+/* A picture lights the card it is in, and runs out into it */
+figure[data-light]{margin:0}
+figure[data-light]>img{display:block;width:100%;mask:linear-gradient(#000 52%,rgb(0 0 0/.72) 72%,rgb(0 0 0/.26) 89%,transparent)}
+figure[data-light]::before{
+  content:"";position:absolute;inset:40% 0 -46%;z-index:-1;opacity:calc(var(--lit-much)*.5);
+  background:linear-gradient(90deg in oklab,var(--lit-1),var(--lit-2),var(--lit-3));mask:var(--lit-grain) intersect,linear-gradient(#000 40%,rgb(0 0 0/.5) 62%,rgb(0 0 0/.14) 84%,transparent);
+}
+
+@media (prefers-reduced-motion:reduce){
+  :root,.lit-mark,button[data-light],[data-light]{transition:none!important}
+  [aria-busy][data-light],[aria-busy=true][data-light]::after,[data-shape]>i{animation:none}
+}
+@media (forced-colors:active){
+  .lit-mark{outline:2px solid Highlight;outline-offset:-2px}
+  button[data-light]:not(:focus-visible){outline:1px solid}
+  button[data-light][aria-pressed=true]:not(:focus-visible){outline:2px solid Highlight}
+  input[data-light]{appearance:auto}input[data-light]::before{display:none}
+  :is([role=meter],[role=progressbar])[data-light]:not([data-ring]){border:1px solid}
+  :is([role=meter],[role=progressbar])[data-light]:not([data-ring])::before{forced-color-adjust:none;background:Highlight;mask:none}
+  [data-ring]::before,[data-bands],[data-shape]>i,[aria-busy]::before,[aria-busy]::after{forced-color-adjust:none}
+}

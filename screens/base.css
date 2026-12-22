@@ -1,0 +1,21 @@
+@font-face{font-family:Hanken;src:url(../assets/fonts/hankengrotesk.woff2);font-weight:100 900}
+@font-face{font-family:Outfit;src:url(../assets/fonts/outfit.woff2);font-weight:100 900}
+@font-face{font-family:Newsreader;src:url(../assets/fonts/newsreader.woff2);font-weight:200 800}
+:root{--paper:#f8f8f6;--ink:#1b1a22;--muted:#62616e;--raised:#fff;--accent:#5a55a6;--rule:color-mix(in srgb,var(--ink) 9%,transparent)}
+[data-theme=dark]{--paper:#111116;--ink:#f4f3f1;--muted:#a5a4b1;--raised:#1c1c24;--accent:#b9b3f5;color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--paper);height:100%}
+body{margin:0;min-height:100%;background:var(--paper);color:var(--ink);font:400 16px/1.4 Hanken,system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,ul{margin:0;padding:0;font-weight:400}ul{list-style:none}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+svg{display:block;flex:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.phone{width:100%;max-width:430px;height:100dvh;min-height:700px;margin:auto;position:relative;display:flex;flex-direction:column;overflow:hidden;isolation:isolate}
+.head{display:flex;align-items:center;gap:4px;padding:20px 14px 0 22px}
+.head h1{flex:1}
+.icon{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:var(--muted)}
+.icon:hover{color:var(--ink)}
+:is(.main,.play){background:oklch(from var(--light-1) .37 min(c,.085) h);color:#fff}
+.main{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;border-radius:17px;font-weight:600}
+[data-theme=dark] :is(.main,.play){background:oklch(from var(--light-1) .43 min(c,.075) h)}

@@ -1,4 +1,4 @@
-/* Extra named recipes used by the product cards and small uses. */
+/* More named recipes. */
 (() => {
 const L=Lab, p=L.presets
 Object.assign(p,{

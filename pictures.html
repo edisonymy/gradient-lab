@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Pictures · Gradient lab</title>
+<link rel="preload" href="assets/fonts/funneldisplay.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/art/cover.webp" as="image">
+<link rel="stylesheet" href="toolkit.css">
+<link rel="stylesheet" href="light.css">
+<script>if(new URLSearchParams(location.search).get('theme')==='dark')document.documentElement.dataset.theme='dark'</script>
+<script defer src="assets/icons.js"></script>
+<script defer src="assets/pigments.js"></script>
+<script defer src="recipes.js"></script>
+<script defer src="extras.js"></script>
+<script defer src="light.js"></script>
+<script defer src="toolkit.js"></script>
+</head>
+<body>
+<main id="lab">
+  <header id="top" class="cover">
+    <img class="lead-picture" src="assets/art/cover.webp" alt="" fetchpriority="high">
+    <div class="topline">
+      <a class="back" id="back" href="index.html"><i data-icon="back"></i>Gradient lab</a>
+    </div>
+    <div class="title-block">
+      <h1>Pictures</h1>
+    </div>
+    <button class="inspect" data-key="lead">Evening glass <i data-icon="expand"></i></button>
+  </header>
+  <div class="worktop" id="forms">
+    <div class="vibes" role="group" aria-label="Vibe" id="vibes" data-light></div>
+    <label class="select-form"><i data-icon="layers"></i><select id="formFilter" aria-label="Filter by form"></select><i data-icon="down"></i></label>
+    <div class="hue-box">
+      <button id="huePick" aria-expanded="false" aria-controls="hueMenu"><span class="wheel"></span><span id="hueLabel">Hue</span></button>
+      <div class="hue-menu" id="hueMenu" hidden>
+        <div class="dual"><strong>Hue</strong><output for="tint" id="tintValue">Original</output></div>
+        <input type="range" id="tint" min="0" max="359" value="25" class="spectrum" aria-label="Hue in degrees">
+        <div class="palette" id="tints"></div>
+        <button class="reset-colour" id="clearHue">Use original colours</button>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="reset" class="icon" title="Reset the wall" aria-label="Reset the wall" hidden><i data-icon="undo"></i></button>
+      <button id="shuffle" class="pill" aria-label="Shuffle recipes"><i data-icon="shuffle"></i><span>Shuffle</span></button>
+      <button class="icon" data-pause></button>
+      <button class="icon" id="theme"></button>
+    </div>
+  </div>
+  <div id="labWall">
+    <div class="wall" id="abstract" aria-label="Gradients and glass"></div>
+    <section id="paint" class="lab-section">
+      <div class="headline"><div><h2>Paint</h2></div>
+        <div class="switches" id="ground" data-light role="group" aria-label="Background behind cutouts"></div>
+      </div>
+      <div class="wall" id="painted"></div>
+      <div class="film" id="film">
+        <div class="film-title"><h3>Eight skies</h3><div id="stockChooser" data-light role="group" aria-label="Paint collection" class="link-set"></div></div>
+        <div id="stocks"></div>
+      </div>
+    </section>
+  </div>
+  <section id="cuts" class="lab-section inside">
+    <div class="headline"><div><h2>Shapes</h2></div>
+      <div class="cut-controls"><label>Fill <select id="fillSelect" aria-label="Fill all shapes"></select></label><label>Edge <select id="edgeSelect" aria-label="Edge softness"><option value="">As drawn</option><option value="0">Sharp</option><option value="2.5">Soft</option><option value="6">Feathered</option></select></label></div>
+    </div>
+    <div id="cutGrid"></div>
+  </section>
+  <section class="inside lab-section" id="matrix">
+    <div class="headline"><div><h2>Vibe by form</h2></div></div>
+    <div class="scroll"><div id="atlas"></div></div>
+  </section>
+  <footer class="inside">
+    <a class="icon" href="#top" aria-label="Back to top"><i data-icon="up"></i></a>
+  </footer>
+</main>
+<dialog id="editor" aria-labelledby="recipeTitle"></dialog>
+<div id="notice" role="status"></div>
+<noscript>Open this page in a browser with JavaScript enabled to browse the recipes.</noscript>
+</body>
+</html>

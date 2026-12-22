@@ -162,7 +162,7 @@ function sample(spec,source='',tight=false){
 }
 
 
-let ground='',palette='auto',vibe='',form='',hue=null,seed=0,labLoaded=false
+let ground=document.documentElement.dataset.theme==='dark'?'':'cream',vibe='',form='',hue=null,seed=0,labLoaded=false
 let chooseMood
 const shapeControls=[['','Dark'],['cream','Light'],['checkers','Check']]
 function changeGround(value){
@@ -192,7 +192,6 @@ function wall(returnToFilters=true){
   $('paint').classList.toggle('solo',!collection.abstract.length)
   $('paint').hidden=!collection.painted.length&&!!form
   $('paint').querySelector('h2').textContent=form&&L.camera[form]?L.forms[form]:'Paint'
-  $('paint').querySelector('p').hidden=!!form
   $('ground').hidden=form&&!L.lifts[form]
   $('film').hidden=!!form&&!L.camera[form]
   $('hueLabel').textContent=hue==null?'Hue':hue+'°'
@@ -214,7 +213,7 @@ function toggleHue(open){
 }
 function controls(){
   chooseMood=group($('vibes'),{'':'All',...mapVibe},'',k=>{vibe=k;seed=0;wall()})
-  group($('ground'),Object.fromEntries(shapeControls),'',changeGround)
+  group($('ground'),Object.fromEntries(shapeControls),ground,changeGround)
   $('formFilter').innerHTML=option('','All forms')+formOptions
   $('formFilter').onchange=e=>{form=e.target.value;seed=0;wall()}
   $('shuffle').onclick=()=>{seed=seed+Math.floor(Math.random()*8100)+1;wall()}
@@ -296,8 +295,7 @@ function lab(){
   filmStock('sky')
   $('fillSelect').innerHTML=option('','Mixed')+L.wall.slice(0,15).map(k=>option(k,name(art[k]))).join('')
   $('fillSelect').onchange=cuts;$('edgeSelect').onchange=cuts
-  cuts();atlas();products()
-  group($('useGround'),{auto:'Original',dark:'Dark',light:'Light'},'auto',k=>{palette=k;small()});small()
+  cuts();atlas()
 }
 
 
@@ -314,125 +312,22 @@ function route(){
 
 
 
-// Type and the accessible corner of the image stay together as it moves.
-const productsList=[
- ['honey','Recipes · Tonight','Miso salmon<br>for two','cutlery','recipe top day',0],
- ['print','Card game · Table','Full<br>disclosure','cards','cards',0],
- ['frosted','Wallet · Balance','Balance<br>hidden','lock','balance',0],
- ['journalFill','Journal · October','9 notes<br>this month','heart','journal',0],
- ['passage','Travel · In flight','Lisbon to Porto','plane','travel top',0],
- ['seaFloor','Story · Chapter IV','The glass tide','book','story top',0],
- ['cash','Wallet · Current account','$4,260','wallet','cash inset',0],
- ['october','Home · Screen','19:36','tv','home top day right',0],
- ['embers','Talk · Keynote','Can a machine call the future?','play','wide top',0]
-]
-function products(){
-  const grid=$('productsGrid')
-  productsList.forEach(([k,label,head,g,cls])=>{
-    const s=art[k],wide=cls.includes('wide'),src=wide?'wide':k
-    const fig=node('figure',wide?'span-two':'')
-    const info=L.info(s)
-    const hero=node('button','product '+cls,
-      '<span class="copy"><small>'+label+'</small><span class="display">'+head+
-      '</span><span class="cta">'+icon(wide?'open':g,23)+'</span></span>')
-    hero.title='Open '+info.name;hero.onclick=()=>openRecipe(s,src)
-    attach(hero,s,src,{w:wide?1488:862,h:wide?465:492})
-    const caption=node('figcaption','dual','<button class="descr">'+info.name+' · '+mood(s)+' · '+L.forms[s.form].toLowerCase()+' · '+s.hue+'°</button>')
-    find('.descr',caption).onclick=hero.onclick
-    fig.append(hero,caption)
-    grid.append(fig)
-  })
-}
-const uses=[
-  ['honey','Recipes','Miso salmon','25 min · Serves 2','cutlery',true],
-  ['noon','Travel','Lisbon','Wednesday 21 October','calendar',false],
-  ['evening','Home','Evening glass','Living room · 19:36','tv',false],
-  ['sprig','Journal','13 October','A note for today','heart',true]
-]
-function tinyButton(sym,extra=''){
-  return '<span class="round-key '+extra+'">'+icon(sym,23)+'</span>'
-}
-const activeUses=[1,2,1,4]
-function softControl(i=1,onPick){
-  const pic=i===2,meal=i===0,note=i===3
-  const piece=node('div','selection '+(pic?'swipe':note?'hearts':meal?'days':'hours'))
-  const list=pic?['dusk','evening','october','embers','shell']:note?['Fri','Sat','Sun','Mon','Tue']:meal?['Mon','Tue','Wed','Thu','Fri']:['08','10','12','14','16','18']
-  const temperatures=[17,19,21,23,21,19]
-  const pool=node('span','pool')
-  piece.style.setProperty('--n',list.length)
-  piece.append(pool)
-  const handle=j=>{
-    piece.style.setProperty('--pos',j)
-    if(onPick){activeUses[i]=j;onPick(j,list[j],temperatures[j])}
-    for(const [p,b] of entries.entries())b.setAttribute('aria-pressed',String(p===j))
-  }
-  const entries=list.map((label,j)=>{
-    const btn=node('button','hit')
-    if(pic){
-      btn.title=name(art[label]);btn.setAttribute('aria-label',btn.title)
-      btn.innerHTML='<img src="'+url(label)+'" alt="">'
-    }else if(note||meal){
-      const isDone=j!==2
-      const n=note?(isDone?'heart':'minus'):(['yes','cutlery','bowl','basket','bowl'][j])
-      btn.innerHTML='<span>'+label+'</span>'+icon(n,20,note&&isDone)
-    }else{
-      btn.innerHTML='<span>'+label+':00</span>'+icon(j===5?'moon':'cloud',20)+'<b>'+temperatures[j]+'°</b>'
-    }
-    btn.onclick=()=>handle(j);piece.append(btn);return btn
-  })
-  handle(onPick?activeUses[i]:2)
-  return piece
-}
-function small(){
-  const host=$('smallRows')
-  removeArt(host)
-  host.replaceChildren(...uses.map(([k,app,head,sub,sym,light],i)=>{
-    const s=art[k],day=palette==='auto'?light:palette==='light'
-    const row=node('article','use-row '+(day?'light':'dark'))
-    row.style.cssText=L.properties(s,day)
-    const source=node('button','original','<span class="little"></span><span><b>'+name(s)+'</b><small>'+L.forms[s.form]+'</small></span>')
-    attach(find('.little',source),s,k,{motion:false})
-    source.title='Open recipe';source.onclick=()=>openRecipe(s,k)
-    const panel=node('button','example-panel panel-'+i,'<small>'+app+'</small><strong>'+head+'</strong><span>'+sub+'</span>'+icon('right',18))
-    panel.title='Open recipe';panel.onclick=()=>source.onclick()
-    const control=node('button','control-sample',tinyButton(sym)+tinyButton('plus','ghost'))
-    control.title='Open button colours';control.setAttribute('aria-label','Open '+app+' button and border recipe')
-    control.onclick=source.onclick
-    const label=(what,box,cls)=>{const frame=node('div','group '+cls,'<small>'+what+'</small>');frame.append(box);return frame}
-    const select=softControl(i,(j,value,temp)=>{
-      if(i===2){
-        const recipe=art[value]
-        row.style.cssText=L.properties(recipe,day)
-        find('.little img',source).src=url(value)
-        find('b',source).textContent=find('strong',panel).textContent=name(recipe)
-        find('small',source).textContent=L.forms[recipe.form]
-        control.onclick=source.onclick=()=>openRecipe(recipe,value)
-      }
-      if(i===1)find('span',panel).textContent='21 Oct · '+value+':00 · '+temp+'°'
-      if(i===0){
-        find('strong',panel).textContent=['Mushroom risotto','Miso salmon','Leek dumplings','Shopping list','Noodle soup'][j]
-        find('span',panel).textContent=['Cooked · Serves 2','25 min · Serves 2','30 min · Serves 2','6 ingredients','20 min · Serves 2'][j]
-      }
-      if(i===3){
-        find('strong',panel).textContent=(9+j)+' October'
-        find('span',panel).textContent=j===2?'No note':'A note for today'
-      }
-    })
-    row.append(label('Recipe',source,'type-sample'),label('Panel & border',panel,'panel-sample'),label('Buttons',control,'control-group'),label('Selection glow',select,'glow-group'))
-    return row
-  }))
-}
+// What a recipe looks like at work. light.css draws these.
+const atWork='<div class="seg" role="tablist" data-light>'+['Day','Week','Year'].map((t,i)=>'<button role="tab" aria-selected="'+(i===1)+'">'+t+'</button>').join('')+'</div>'+
+  '<input type="range" value="68" aria-label="Amount" data-light>'+
+  '<div class="likely"></div>'+
+  '<button class="key" aria-label="Send" data-light>'+icon('send',20)+'</button>'
 
 
 
-// The same inspector opens from the wall, a cutout or a product card.
+// The same inspector opens from the wall or a cutout.
 const listHTML=map=>Object.entries(map).map(([k,v])=>option(k,v)).join('')
 const shapeOptions=option('','Uncut')+listHTML(L.cuts)
 function select(id,label,values){
   return '<label class="field"><span>'+label+'</span><select id="'+id+'">'+values+'</select></label>'
 }
 function slider(id,label,a,b,step=1,units=''){
-  return '<label class="range"><span class="dual">'+label+'<output for="'+id+'" data-unit="'+units+'"></output></span><input id="'+id+'" type="range" min="'+a+'" max="'+b+'" step="'+step+'" '+(id==='hue'?'class="spectrum"':'')+'></label>'
+  return '<label class="range"><span class="dual">'+label+'<output for="'+id+'" data-unit="'+units+'"></output></span><input id="'+id+'" type="range" min="'+a+'" max="'+b+'" step="'+step+'" '+(id==='hue'?'class="spectrum"':'data-light')+'></label>'
 }
 const editorContents='<header class="recipe-top">'+
   '<div><h2 id="recipeTitle"></h2><p id="recipeLine"></p></div>'+
@@ -443,8 +338,7 @@ const editorContents='<header class="recipe-top">'+
   '<div class="recipe-art" id="artboard"></div>'+
   '<div class="under-art"><div id="swatches"></div>'+
   '<div class="base-buttons" id="mat" aria-label="Cutout background"></div></div>'+
-  '<div id="mini" class="mini"><div class="example-panel"><small>Lisbon</small><strong id="airNow">21° at noon</strong><span>Cloudy</span></div>'+
-  '<button id="flip" class="round-key"></button><div id="miniHours"></div></div></div>'+
+  '<div id="mini" class="mini"><div id="atWork"></div><button id="flip" class="icon"></button></div></div>'+
   '<div class="right-col"><div class="parameters">'+
   '<div class="split">'+select('mood','Vibe',listHTML(mapVibe))+select('type','Form',formOptions)+'</div>'+
   slider('hue','Hue',0,359,1,'°')+
@@ -464,7 +358,8 @@ const editorContents='<header class="recipe-top">'+
   '<div class="colour-inputs"><span>Custom colours</span><div class="wells"></div></div>'+
   '<button class="lighter" id="resetColours">Use palette</button></details>'+
   '</div><div class="exports"><button id="copyRecipe" class="lighter">'+icon('copy',16)+'Recipe</button>'+
-  '<button class="lighter" id="copyCss">'+icon('code',16)+'CSS</button>'+
+  '<button class="lighter" id="copyCss">'+icon('code',16)+'Light</button>'+
+  '<button class="lighter" id="onScreens">'+icon('phone',16)+'Screens</button>'+
   '<button class="pill" id="download">'+icon('download',16)+'PNG</button></div></div></div>'+
   '<span class="feedback" role="status"></span>'
 let editState,drawRequest=0,feedbackTimer
@@ -493,6 +388,7 @@ function rangeValue(k,value){
   control.value=value
   const out=control.parentElement.querySelector('output')
   out.textContent=control.value+out.dataset.unit
+  if(control.matches('[data-light]'))Light.amount(control)
 }
 function changeControl(id,visible,value){
   const field=$(id)
@@ -538,12 +434,15 @@ function recipeControls(){
   $('resetColours').hidden=!s.tones
 }
 function flipPanel(){
-  const {spec,day}=editState
-  const host=$('mini')
-  host.classList.toggle('light',day)
-  host.style.cssText=L.properties(spec,day)
+  const {spec,day}=editState,host=$('mini'),parts=$('atWork')
+  L.light(spec).forEach((c,i)=>editor.style.setProperty('--light-'+(i+1),c))
+  if(host.dataset.ground===(day?'light':'dark'))return
+  host.dataset.ground=day?'light':'dark'
+  parts.innerHTML=atWork
+  Light.runs(find('.likely',parts),{points:[[0,.3,0],[1,.55,.04],[2,.7,.08],[3,.58,.11],[4,.46,.13]],x0:0,x1:4,max:1})
+  find('.seg',parts).onclick=e=>{const t=e.target.closest('button');if(t)for(const b of t.parentElement.querySelectorAll('button'))b.setAttribute('aria-selected',b===t)}
   $('flip').innerHTML=icon(day?'moon':'sun',22)
-  $('flip').title='View controls on '+(day?'dark':'light')
+  $('flip').title=day?'Dark':'Light'
   $('flip').setAttribute('aria-label',$('flip').title)
 }
 function caption(){
@@ -623,15 +522,10 @@ function revise(s,controls=true){
   })
 }
 function openRecipe(start,src=''){
-  const mat=ground,day=L.info(start).ground==='light'
+  const mat=ground,day=document.documentElement.dataset.theme!=='dark'
   editState={spec:start,original:start,day,mat,hold:''}
   editing=null
   editor.innerHTML=editorContents
-  const samplePanel=softControl()
-  $('miniHours').append(samplePanel)
-  all('.hit',samplePanel).forEach((b,i)=>b.addEventListener('click',()=>{
-    $('airNow').textContent=['17° at 8 am','19° at 10 am','21° at noon','23° at 2 pm','21° at 4 pm','19° at 6 pm'][i]
-  }))
   $('flip').onclick=()=>{editState.day=!editState.day;flipPanel()}
   const matRows=group($('mat'),Object.fromEntries(shapeControls),mat,k=>{
     editState.mat=k;$('matte').value=k;cutoutClass()
@@ -728,7 +622,12 @@ function openRecipe(start,src=''){
     field.addEventListener('change',()=>{baseline=null})
   })
   $('copyRecipe').onclick=()=>copyValue(JSON.stringify(editState.spec,null,2),'Recipe')
-  $('copyCss').onclick=()=>copyValue(cssFor(editState.spec,editState.day),'CSS')
+  /* The lab takes its light from this picture. */
+  $('onScreens').onclick=()=>{
+    try{sessionStorage.picture=L.bake(editState.spec,720,1200).toDataURL('image/webp',.9)}catch{tell('Could not carry the picture over');return}
+    location.href='index.html?pic=yours'+(paper.dataset.theme==='dark'?'&theme=dark':'')
+  }
+  $('copyCss').onclick=()=>copyValue(cssFor(editState.spec),'Light')
   $('download').onclick=()=>{
     const spec=editState.spec,btn=$('download')
     btn.disabled=true;tell('Preparing image…')
@@ -758,12 +657,8 @@ function openRecipe(start,src=''){
   editor.scrollTop=0
   revise(start)
 }
-function cssFor(s,light){
-  const vars=L.properties(s,light).split(';').join(';\n  ')
-  return '/* '+typeTitle(s)+' · '+mood(s)+' · '+s.hue+'° */\n.material {\n  '+vars+';\n}\n'+
-    '.panel { color: var(--tone); background: var(--sheet) padding-box, var(--edge) border-box; border: 1.5px solid transparent; border-radius: 16px; }\n'+
-    '.button { color: var(--ink); background: var(--face); border: none; border-radius: 99px; }\n'+
-    '.selected { background: var(--wash); color: var(--tone); }'
+function cssFor(s){
+  return '/* '+typeTitle(s)+' · '+mood(s)+' · '+s.hue+'° */\n:root {\n'+L.light(s).map((c,i)=>'  --light-'+(i+1)+': '+c+';\n').join('')+'}\n'
 }
 editor.onclose=()=>{
   editing=null;editState=null;drawRequest++
@@ -772,6 +667,15 @@ editor.onclose=()=>{
 }
 
 window.addEventListener('hashchange',route)
+const paper=document.documentElement
+function setTheme(dark){
+  paper.dataset.theme=dark?'dark':'light'
+  $('theme').innerHTML=icon(dark?'sun':'moon',19)
+  $('theme').title=dark?'Light':'Dark';$('theme').setAttribute('aria-label',$('theme').title)
+  $('back').href='index.html'+(dark?'?theme=dark':'')
+}
+$('theme').onclick=()=>setTheme(paper.dataset.theme!=='dark')
+setTheme(paper.dataset.theme==='dark')
 labelIcons();setMotion(motion);route()
 })()
 

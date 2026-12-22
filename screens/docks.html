@@ -1,0 +1,89 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Docks</title>
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="../light.css">
+<style>
+:root{--paper:#f7f8f8;--ink:#14202a;--muted:#586570;--accent:#1f6f9c;--light-1:#3f86d2;--light-2:#37a89c;--light-3:#dba636}
+[data-theme=dark]{--paper:#0e1317;--ink:#eef2f3;--muted:#9aa7ae;--accent:#7fc4ea}
+body{font-size:14px}
+main{--quiet:color-mix(in srgb,var(--ink) 34%,var(--paper));min-height:100vh;display:grid;grid-template-columns:204px 1fr}
+.rail{position:sticky;top:0;height:100vh;padding:22px 14px;display:flex;flex-direction:column;gap:2px;border-right:1px solid var(--rule)}
+.rail h1{font:600 19px/1 Hanken;padding:2px 12px 22px;letter-spacing:-.02em}
+.rail button{display:flex;gap:11px;align-items:center;height:40px;padding:0 12px;border-radius:12px;color:var(--muted);font-weight:520}
+.rail [aria-current=page]{color:var(--ink);font-weight:620}
+.rail button:last-child{margin-top:auto}
+.top{display:flex;align-items:center;gap:4px;padding:16px 20px 4px 28px}
+.top h2{font:600 24px/1.2 Hanken;letter-spacing:-.025em}.top p{flex:1;color:var(--muted);padding-left:12px}
+.count{color:var(--muted);display:flex;align-items:baseline;gap:9px}.count b{font:400 38px/1.05 Hanken;letter-spacing:-.04em;color:var(--ink)}
+.mid{display:grid;grid-template-columns:1fr 330px;--light-2:color-mix(in srgb,var(--ink) 40%,var(--paper))}
+.chart{padding:14px 28px 18px}
+.plot{position:relative;height:210px;margin-top:-10px;border-bottom:1px solid color-mix(in srgb,var(--ink) 16%,transparent)}
+.plot svg,.plot>div{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#next{--lit-thin:var(--lit-scale)}
+.full{position:absolute;right:0;bottom:calc(100%/1.1);color:var(--muted);font-size:12.5px}
+.plot::before{content:"";position:absolute;inset:auto 0 calc(100%/1.1);height:1px;background:var(--rule)}
+.axis{position:relative;color:var(--muted);font-size:12.5px;height:26px}.axis span{position:absolute;bottom:0;left:calc((var(--h) - 6)/18*100%);translate:calc((var(--h) - 6)/18*-100%) 0}.axis .now{color:var(--ink);font-weight:600;translate:-50% 0}
+.plot::after{content:"";position:absolute;left:calc((14.33 - 6)/18*100%);bottom:calc(var(--at)*100%);width:9px;height:9px;translate:-50% 50%;border-radius:50%;background:var(--here);box-shadow:0 0 0 3px var(--paper)}
+.vans{padding:14px 28px 0 24px;border-left:1px solid var(--rule)}
+.vans ul{padding-top:12px}.vans li{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--rule)}.vans li:first-child{border:0}
+.vans li b{font-weight:560}.vans li span{color:var(--muted)}
+.tab{padding:12px 28px 20px;border-top:1px solid var(--rule);min-width:0}
+.filters{display:flex;gap:2px;margin:0 -12px 6px;overflow-x:auto;scrollbar-width:none}
+.filters button{height:34px;padding:0 13px;border-radius:11px;color:var(--muted);font-weight:540;white-space:nowrap;flex:none}
+.filters [aria-selected=true]{color:var(--ink);font-weight:620}
+[role=row]{display:grid;grid-template-columns:1.25fr .9fr 236px 64px 90px 90px;align-items:center;height:38px;column-gap:18px;border-radius:10px;padding:0 12px;margin:0 -12px;cursor:pointer}
+.h{height:28px;color:var(--muted);font-size:12.5px;cursor:auto}
+.rows{margin:0 -12px}.rows [role=row]{margin:0;background:linear-gradient(var(--rule) 0 0) 50% 0/calc(100% - 24px) 1px no-repeat}.rows [role=row]:nth-of-type(1){background:none}
+[role=row] b{font-weight:560}[role=row] span{color:var(--muted)}[role=row] .n{text-align:right;color:var(--ink)}
+.h .n{color:inherit!important}
+.rows [role=meter]{--lit-h:7px}
+@media (max-width:860px){
+ main{display:block;padding-bottom:76px;font-size:15px}
+ .rail{position:fixed;inset:auto 0 0;z-index:2;height:70px;flex-direction:row;padding:6px 10px 12px;gap:0;background:var(--paper);border:0;border-top:1px solid var(--rule)}
+ .rail h1,.rail button:nth-of-type(n+6){display:none}.rail button{flex:1;justify-content:center;font-size:0;height:100%;padding:0}
+ .top{padding:16px 10px 4px 20px}.top p{font-size:0}.chart{padding:14px 20px 16px}.tab{padding:12px 20px}
+ .mid{display:block}.vans{display:none}
+ [role=row]{grid-template-columns:1fr 96px 34px;height:48px;column-gap:14px}[role=row]>:nth-child(2),[role=row]>:nth-child(n+5){display:none}.h{display:none}
+}
+</style>
+<body><main>
+<nav class="rail" data-light><h1>Docks</h1>
+<button data-i="grid" data-s="20">Overview</button><button data-i="pin" data-s="20" aria-current="page">Stations</button><button data-i="taxi" data-s="20">Vans</button><button data-i="unlink" data-s="20">Repairs</button><button data-i="group" data-s="20">Riders</button><button data-i="coins" data-s="20">Prices</button><button data-i="gear" data-s="20">Settings</button></nav>
+<div>
+<header class="top"><h2>Stations</h2><p>1,284 bikes out, 2,310 docks free</p><button class="icon" data-i="search" aria-label="Search"></button><button class="icon" data-i="calendar" aria-label="Date"></button><button class="icon" data-i="bell" aria-label="Alerts"></button></header>
+<div class="mid"><section class="chart"><h3 class="count" aria-live="polite"><b></b><span></span></h3><div class="plot" data-ground><p class="full"></p><div id="next"></div><svg viewBox="0 0 800 210" preserveAspectRatio="none"></svg></div><p class="axis"><span style="--h:6">06</span><span style="--h:9">09</span><span style="--h:12">12</span><span class="now" style="--h:14.33">Now</span><span style="--h:18">18</span><span style="--h:21">21</span><span style="--h:24">24</span></p></section>
+<section class="vans"><h3 class="count"><b>27</b>waiting for a van</h3><ul></ul></section></div>
+<section class="tab"><div class="filters" role="tablist" data-light><button role="tab" aria-selected="true">All 214</button><button role="tab" aria-selected="false">Nearly empty 18</button><button role="tab" aria-selected="false">Nearly full 9</button><button role="tab" aria-selected="false">Offline 3</button></div>
+<div role="row" class="h"><span>Station</span><span>Area</span><span>Bikes</span><span></span><span class="n">Docks</span><span class="n">Last van</span></div>
+<div class="rows" data-light></div></section>
+</div></main>
+<script src="../assets/icons.js"></script><script src="../light.js"></script><script src="screen.js"></script>
+<script>
+const $=s=>document.querySelector(s)
+$('.vans ul').innerHTML=[['Mill Lane',4],['Canal Street',9],['Old Baths',16],['Depot',22]].map(([n,m])=>`<li><b>${n}</b><span>${m} min</span></li>`).join('')
+/* Quiet in the middle, lit where a station is running out or filling up. */
+const tone=v=>`color-mix(in oklab,var(--lit-${v<.5?1:3}) ${Math.round(Math.min(1,Math.pow(Math.abs(v-.5)*2.3,2))*100)}%,var(--quiet))`
+const stations=[['Mill Lane','North',6,2,32,'08:10'],['Canal Street','North',94,30,2,'11:42'],['Old Baths','Centre',18,6,28,'13:05'],['Market Hall','Centre',52,25,23,'12:20'],['Fern Hill','West',44,15,19,'09:55'],['Station Square','Centre',81,65,15,'13:48'],['Lock Keeper','East',63,19,11,'10:31'],['The Maltings','East',35,14,26,'07:40'],['Park Gate','West',71,27,11,'12:02'],['Library','Centre',27,9,24,'11:15']]
+$('.rows').innerHTML=stations.map((s,i)=>`<div role="row" aria-selected="${i===2}"><b>${s[0]}</b><span>${s[1]}</span><div role="meter" aria-label="Bikes" aria-valuenow="${s[2]}" style="--lit-tone:${tone(s[2]/100)}" data-light></div><span class="n">${s[3]}</span><span class="n">${s[4]}</span><span class="n">${s[5]}</span></div>`).join('')
+/* A day at one station: how full it has been, and where that is likely to go. */
+const now=14.33,view={x0:6,x1:24,max:1.1},soft=u=>(u=Math.max(0,Math.min(1,u)))*u*(3-2*u),keep=v=>Math.max(.012,Math.min(.985,v))
+const day=(s,k)=>{
+  const v=s[2]/100,first=.94-v*.8,wave=h=>(.055*Math.sin(h*1.6+k*2.3)+.03*Math.sin(h*3.4+k)-.055*Math.sin(now*1.6+k*2.3)-.03*Math.sin(now*3.4+k))*Math.min(1,Math.abs(h-now)/2)
+  const past=[...Array(15)].map((_,i)=>{const h=6+i*(now-6)/14;return [h,keep(first+(v-first)*soft((h-6.4)/7)+wave(h))]})
+  const next=[...Array(12)].map((_,i)=>{const h=now+i*(24-now)/11,go=v+(v-first)*.14*soft((h-now)/3),x=keep(go+(first-go)*.72*soft((h-17.4)/6)+wave(h)*.5);return [h,i?x:v,i?.008+.74*x*(1-x)*Math.sqrt((h-now)/9.67):0]})
+  return {past,next}
+}
+const still=matchMedia('(prefers-reduced-motion:reduce)');let shown,turn=0
+const draw=()=>{
+  const v=shown.next[0][1];Light.runs($('#next'),{...view,points:shown.next});$('.plot path').setAttribute('d',Light.line(shown.past,{...view,w:800,h:210}))
+  $('.plot').style.cssText=`--at:${v/view.max};--here:${tone(v)}`
+}
+const show=i=>{
+  const s=stations[i],to=day(s,i),from=shown,t0=performance.now(),me=++turn
+  $('.count b').textContent=s[3];$('.count span').textContent='bikes at '+s[0];$('.full').textContent=s[3]+s[4]
+  if(!from||still.matches){shown=to;return draw()}
+  const mix=(a,b,u)=>b.map((p,i)=>p.map((v,k)=>a[i][k]+(v-a[i][k])*u)),go=t=>{if(me!==turn)return;const u=soft((t-t0)/420);shown={past:mix(from.past,to.past,u),next:mix(from.next,to.next,u)};draw();if(u<1)requestAnimationFrame(go)}
+  requestAnimationFrame(go)
+}
+$('.plot svg').innerHTML='<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="210" y2="19"><stop style="stop-color:var(--lit-1)"/><stop offset=".34" style="stop-color:var(--lit-2)"/><stop offset=".68" style="stop-color:var(--lit-2)"/><stop offset="1" style="stop-color:var(--lit-3)"/></linearGradient></defs><path fill="none" stroke="url(#g)" stroke-width="2.25" vector-effect="non-scaling-stroke" stroke-linecap="round"/>'
+choose($('nav'),'aria-current');choose($('.filters'),'aria-selected');choose($('.rows'),'aria-selected',b=>show([...b.parentElement.querySelectorAll('[role=row]')].indexOf(b)))
+show(2)
+</script></body></html>
